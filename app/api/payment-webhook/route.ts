@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { DataService } from '@/lib/data/store-data';
+import { sendMetaPurchaseForOrder } from '@/lib/meta/order-events';
 
 export async function POST(request: Request) {
   try {
@@ -33,6 +34,7 @@ export async function POST(request: Request) {
 
     if (status === 'success') {
       await DataService.markOrderPaid(order.order_number, 'credit_card');
+      await sendMetaPurchaseForOrder(order.order_number);
     } else if (status === 'failed') {
       await DataService.markOrderFailed(order.order_number, 'Ödeme webhook servisi başarısız bildirimi');
     }

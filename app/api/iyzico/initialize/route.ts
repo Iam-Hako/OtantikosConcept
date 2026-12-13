@@ -6,6 +6,7 @@ import { calculateDynamicShippingFee } from '@/lib/services/dhl-service';
 import { CouponService } from '@/lib/services/coupon-service';
 import { applyRateLimit } from '@/lib/security/rate-limit';
 import { getAuthenticatedSessionUser } from '@/lib/supabase/auth-guard';
+import { saveMetaOrderContext } from '@/lib/meta/order-events';
 
 const ALLOWED_HOSTS = ['www.otantikosconcept.com', 'otantikosconcept.com', 'localhost:3000', '127.0.0.1:3000'];
 
@@ -174,6 +175,18 @@ export async function POST(request: Request) {
       coupon_code: appliedCouponCode,
       discount_amount: verifiedDiscountAmount,
       payment_status: 'pending',
+    });
+
+    // Meta Conversions API için müşteri bağlamını sakla (onay yoksa Purchase gönderilmez)
+    await saveMetaOrderContext(request, {
+      orderNumber: order.order_number,
+      email: guest_email || sessionUser?.email || null,
+      phone: shipping_address.phone || guest_phone || null,
+      fullName: shipping_address.full_name || guest_name || null,
+      city: shipping_address.province || null,
+      district: shipping_address.district || null,
+      zip: shipping_address.zip_code || null,
+      userId: sessionUser?.id || null,
     });
 
     // Determine callback URL securely against allowlisted hosts
