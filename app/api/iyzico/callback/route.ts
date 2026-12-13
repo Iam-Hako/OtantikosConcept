@@ -81,7 +81,12 @@ async function handleCallback(request: Request) {
         // Ignore revalidation error
       }
 
-      const paidValue = typeof paymentResult.paidPrice === 'number' && paymentResult.paidPrice > 0 ? paymentResult.paidPrice : null;
+      let paidValue = typeof paymentResult.paidPrice === 'number' && paymentResult.paidPrice > 0 ? paymentResult.paidPrice : null;
+      if (!paidValue && resolvedOrderNo) {
+        const paidOrder = await DataService.getOrderById(resolvedOrderNo).catch(() => null);
+        const total = Number(paidOrder?.total_amount);
+        if (Number.isFinite(total) && total > 0) paidValue = total;
+      }
       const valueParam = paidValue ? `&value=${encodeURIComponent(paidValue.toFixed(2))}` : '';
       return NextResponse.redirect(
         `${baseUrl}/odeme/basarili?order_number=${encodeURIComponent(resolvedOrderNo)}&status=success${valueParam}`,
