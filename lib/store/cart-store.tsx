@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState, useMemo, useCall
 import { Product, ProductVariant, CartItem, DeliveryType, Coupon } from '@/lib/types/ecommerce';
 import { calculateDynamicShippingFee } from '@/lib/services/dhl-service';
 import { toast } from 'sonner';
+import { trackMetaEvent } from '@/lib/analytics/meta-pixel';
 
 interface CartContextType {
   items: CartItem[];
@@ -168,6 +169,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         const initialQty = Math.max(1, Math.min(quantity, maxStock));
         return [...prevItems, { product, variant, quantity: initialQty }];
       }
+    });
+
+    const unitPrice = Number(variant?.price_override ?? product.price) || 0;
+    const addedQty = Math.max(1, Math.min(quantity, effectiveStock));
+    trackMetaEvent('AddToCart', {
+      content_ids: [product.id],
+      content_name: product.name,
+      content_type: 'product',
+      contents: [{ id: product.id, quantity: addedQty, item_price: unitPrice }],
+      value: Number((unitPrice * addedQty).toFixed(2)),
+      currency: 'TRY',
     });
 
     const variantText = variant ? ` (${variant.value})` : '';

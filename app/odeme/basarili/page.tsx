@@ -5,11 +5,33 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircle2, Package, Truck, ArrowRight, Home } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { trackMetaEvent, consumePendingPurchase, purchaseEventId } from '@/lib/analytics/meta-pixel';
 
 function OrderSuccessContent() {
   const searchParams = useSearchParams();
   const orderNumber = searchParams?.get('order_number') || '';
   const email = searchParams?.get('email') || '';
+  const paymentStatus = searchParams?.get('status') || '';
+
+  // Meta Pixel: Purchase (yalnızca iyzico'dan başarılı dönüşte; sunucu CAPI ile aynı event_id)
+  useEffect(() => {
+    if (!orderNumber || orderNumber.startsWith('sim-') || paymentStatus !== 'success') return;
+    const pending = consumePendingPurchase(orderNumber);
+    if (!pending) return;
+    trackMetaEvent(
+      'Purchase',
+      {
+        content_ids: pending.contents.map((c) => c.id),
+        content_type: 'product',
+        contents: pending.contents,
+        num_items: pending.contents.reduce((a, c) => a + c.quantity, 0),
+        value: Number(Number(pending.value).toFixed(2)),
+        currency: 'TRY',
+        order_id: orderNumber,
+      },
+      purchaseEventId(orderNumber)
+    );
+  }, [orderNumber, paymentStatus]);
 
   useEffect(() => {
     if (orderNumber && !orderNumber.startsWith('sim-')) {

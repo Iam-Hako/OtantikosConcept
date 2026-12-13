@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { DataService } from '@/lib/data/store-data';
 import { retrieveIyzicoPaymentResult } from '@/lib/services/iyzico-service';
+import { sendMetaPurchaseEvent } from '@/lib/services/meta-capi';
 
 const ALLOWED_HOSTS = ['www.otantikosconcept.com', 'otantikosconcept.com', 'localhost:3000', '127.0.0.1:3000'];
 
@@ -65,6 +66,18 @@ async function handleCallback(request: Request) {
           );
         }
         await DataService.markOrderPaid(resolvedOrderNo, 'credit_card');
+
+        // Meta Conversions API: yalnızca ilk başarılı ödeme bildiriminde ve çerez onayı varsa
+        if (existingOrder && existingOrder.payment_status !== 'paid' && url.searchParams.get('mc') === '1') {
+          const forwarded = request.headers.get('x-forwarded-for');
+          await sendMetaPurchaseEvent(existingOrder, {
+            ip: forwarded ? forwarded.split(',')[0].trim() : request.headers.get('x-real-ip'),
+            userAgent: request.headers.get('user-agent'),
+            fbp: url.searchParams.get('fbp'),
+            fbc: url.searchParams.get('fbc'),
+            sourceUrl: `${baseUrl}/odeme/basarili`,
+          });
+        }
       }
 
       try {

@@ -32,6 +32,7 @@ import { DataService } from '@/lib/data/store-data';
 import { UserAddress } from '@/lib/types/ecommerce';
 import { formatPrice, safeDecodeURIComponent } from '@/lib/utils/format';
 import { toast } from 'sonner';
+import { trackMetaEvent, getMetaBrowserIds, hasMarketingConsent, savePendingPurchase } from '@/lib/analytics/meta-pixel';
 import TurkishAddressSelector from '@/components/TurkishAddressSelector';
 import { CouponInput } from '@/components/CouponInput';
 
@@ -159,6 +160,25 @@ function CheckoutContent() {
   const [acceptDistanceSales, setAcceptDistanceSales] = useState(true);
   const [acceptPreInfo, setAcceptPreInfo] = useState(true);
   const [acceptKvkk, setAcceptKvkk] = useState(true);
+
+  // Meta Pixel: ödeme sayfasına giriş (sayfa başına bir kez, sepet doluyken)
+  const initiateCheckoutSentRef = useRef(false);
+  useEffect(() => {
+    if (initiateCheckoutSentRef.current || items.length === 0) return;
+    initiateCheckoutSentRef.current = true;
+    trackMetaEvent('InitiateCheckout', {
+      content_ids: items.map((i) => i.product.id),
+      content_type: 'product',
+      contents: items.map((i) => ({
+        id: i.product.id,
+        quantity: i.quantity,
+        item_price: Number(i.variant?.price_override ?? i.product.price) || 0,
+      })),
+      num_items: items.reduce((a, i) => a + i.quantity, 0),
+      value: Number(Number(total).toFixed(2)),
+      currency: 'TRY',
+    });
+  }, [items, total]);
 
   // Catch URL errors from iyzico callback
   useEffect(() => {
@@ -356,12 +376,25 @@ function CheckoutContent() {
             guest_phone: phone.trim(),
             identity_number: identityNumber.trim() || '11111111111',
             coupon_code: appliedCoupon?.code || null,
+            meta: { ...getMetaBrowserIds(), consent: hasMarketingConsent() },
           }),
         });
 
         const result = await response.json();
         if (!response.ok) {
           throw new Error(result.error || 'iyzico ödeme formu başlatılamadı.');
+        }
+
+        if (result.order_number) {
+          savePendingPurchase({
+            order_number: String(result.order_number),
+            value: Number(result.total_amount) || Number(total) || 0,
+            contents: items.map((i) => ({
+              id: i.product.id,
+              quantity: i.quantity,
+              item_price: Number(i.variant?.price_override ?? i.product.price) || 0,
+            })),
+          });
         }
 
         if (result.isPreLaunch) {

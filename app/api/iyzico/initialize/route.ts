@@ -33,6 +33,7 @@ export async function POST(request: Request) {
       guest_phone,
       identity_number,
       coupon_code,
+      meta,
     } = body;
 
     const isOnlineSalesActive = process.env.NEXT_PUBLIC_ONLINE_SALES_ACTIVE === 'true';
@@ -181,7 +182,16 @@ export async function POST(request: Request) {
     const safeHost = ALLOWED_HOSTS.includes(rawHost) ? rawHost : 'www.otantikosconcept.com';
     const proto = safeHost.startsWith('localhost') || safeHost.startsWith('127.0.0.1') ? 'http' : 'https';
     const appUrl = `${proto}://${safeHost}`;
-    const callbackUrl = `${appUrl}/api/iyzico/callback?order_number=${encodeURIComponent(order.order_number)}`;
+    // Meta Conversions API eşleştirmesi için tarayıcı çerezleri (yalnızca çerez onayı varsa)
+    const metaParams = new URLSearchParams();
+    if (meta && typeof meta === 'object' && meta.consent === true) {
+      metaParams.set('mc', '1');
+      const isSafeFbId = (v: unknown) => typeof v === 'string' && v.length <= 255 && /^fb\.\d\.\d+\.[A-Za-z0-9_\-.]+$/.test(v);
+      if (isSafeFbId(meta.fbp)) metaParams.set('fbp', meta.fbp);
+      if (isSafeFbId(meta.fbc)) metaParams.set('fbc', meta.fbc);
+    }
+    const metaQuery = metaParams.toString() ? `&${metaParams.toString()}` : '';
+    const callbackUrl = `${appUrl}/api/iyzico/callback?order_number=${encodeURIComponent(order.order_number)}${metaQuery}`;
 
     // Client IP
     const forwarded = request.headers.get('x-forwarded-for');
