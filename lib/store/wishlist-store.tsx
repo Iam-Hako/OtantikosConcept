@@ -5,6 +5,7 @@ import { Product } from '@/lib/types/ecommerce';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/lib/store/auth-context';
 import { toast } from 'sonner';
+import { productToMetaData, trackMetaEvent } from '@/lib/meta/pixel';
 
 interface WishlistContextType {
   favorites: Product[];
@@ -110,6 +111,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
     } else {
       toast.success(`${product.name} favorilere eklendi!`);
       setFavorites((prev) => [...prev, product]);
+      trackMetaEvent('AddToWishlist', productToMetaData(product));
 
       if (user?.id && UUID_REGEX.test(user.id) && UUID_REGEX.test(product.id)) {
         try {

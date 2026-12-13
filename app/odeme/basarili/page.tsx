@@ -5,11 +5,34 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircle2, Package, Truck, ArrowRight, Home } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { trackMetaEvent } from '@/lib/meta/pixel';
 
 function OrderSuccessContent() {
   const searchParams = useSearchParams();
   const orderNumber = searchParams?.get('order_number') || '';
   const email = searchParams?.get('email') || '';
+  const paidValue = Number(searchParams?.get('value') || '');
+
+  // Meta: tarayıcı Purchase olayı. Sunucu (Conversions API) aynı event_id ile
+  // zaten gönderdiği için Meta bu ikisini tek satın alma olarak sayar.
+  useEffect(() => {
+    if (!orderNumber || orderNumber.startsWith('sim-')) return;
+    const key = `otantikos_meta_purchase_${orderNumber}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, '1');
+    } catch {
+      // ignore
+    }
+    trackMetaEvent(
+      'Purchase',
+      {
+        order_id: orderNumber,
+        ...(Number.isFinite(paidValue) && paidValue > 0 ? { value: Number(paidValue.toFixed(2)) } : {}),
+      },
+      { eventId: `purchase_${orderNumber}`, mirrorToServer: false }
+    );
+  }, [orderNumber, paidValue]);
 
   useEffect(() => {
     if (orderNumber && !orderNumber.startsWith('sim-')) {

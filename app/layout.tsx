@@ -19,6 +19,7 @@ import CookieConsent from '@/components/CookieConsent';
 import NavigationLoader from '@/components/NavigationLoader';
 import NotificationPrompt from '@/components/NotificationPrompt';
 import PwaInstallPrompt from '@/components/PwaInstallPrompt';
+import MetaPixel from '@/components/MetaPixel';
 import { IS_MAINTENANCE_MODE } from '@/lib/maintenance';
 
 export const viewport: Viewport = {
@@ -127,6 +128,9 @@ export default async function RootLayout({
                 </Suspense>
                 <Suspense fallback={null}>
                   <NavigationLoader />
+                </Suspense>
+                <Suspense fallback={null}>
+                  <MetaPixel />
                 </Suspense>
                 <Toaster position="top-right" richColors closeButton />
               </CartProvider>

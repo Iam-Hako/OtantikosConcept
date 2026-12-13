@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useParams } from 'next/navigation';
+import { productToMetaData, trackMetaEvent } from '@/lib/meta/pixel';
 import { 
   Star, 
   Heart, 
@@ -73,6 +74,14 @@ export default function ProductDetailClientView({
   const [hasAudioTrack, setHasAudioTrack] = useState<boolean | null>(null);
   const videoPlayerRef = useRef<HTMLVideoElement>(null);
   const [quantity, setQuantity] = useState<number>(1);
+
+  // Meta: ürün görüntüleme (ürün değiştikçe bir kez)
+  const trackedViewRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!product?.id || trackedViewRef.current === product.id) return;
+    trackedViewRef.current = product.id;
+    trackMetaEvent('ViewContent', productToMetaData(product));
+  }, [product]);
   const [questions, setQuestions] = useState<Question[]>(initialQuestions);
   const [reviews, setReviews] = useState<Review[]>(initialReviews);
   const [isLoading, setIsLoading] = useState<boolean>(!initialProduct);

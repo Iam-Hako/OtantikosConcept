@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { DataService } from '@/lib/data/store-data';
 import { retrieveIyzicoPaymentResult } from '@/lib/services/iyzico-service';
+import { sendMetaPurchaseForOrder } from '@/lib/meta/order-events';
 
 const ALLOWED_HOSTS = ['www.otantikosconcept.com', 'otantikosconcept.com', 'localhost:3000', '127.0.0.1:3000'];
 
@@ -65,6 +66,8 @@ async function handleCallback(request: Request) {
           );
         }
         await DataService.markOrderPaid(resolvedOrderNo, 'credit_card');
+        // Meta Purchase (Conversions API) - idempotent, hata fırlatmaz
+        await sendMetaPurchaseForOrder(resolvedOrderNo);
       }
 
       try {
@@ -78,8 +81,10 @@ async function handleCallback(request: Request) {
         // Ignore revalidation error
       }
 
+      const paidValue = typeof paymentResult.paidPrice === 'number' && paymentResult.paidPrice > 0 ? paymentResult.paidPrice : null;
+      const valueParam = paidValue ? `&value=${encodeURIComponent(paidValue.toFixed(2))}` : '';
       return NextResponse.redirect(
-        `${baseUrl}/odeme/basarili?order_number=${encodeURIComponent(resolvedOrderNo)}&status=success`,
+        `${baseUrl}/odeme/basarili?order_number=${encodeURIComponent(resolvedOrderNo)}&status=success${valueParam}`,
         { status: 303 }
       );
     } else {

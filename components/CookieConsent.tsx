@@ -25,6 +25,8 @@ export default function CookieConsent() {
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem('otantikos_cookie_consent', 'accepted');
+        document.cookie = 'otantikos_consent=accepted; path=/; max-age=31536000; SameSite=Lax; Secure';
+        window.dispatchEvent(new Event('otantikos:cookie-consent'));
       } catch {
         // Ignore
       }

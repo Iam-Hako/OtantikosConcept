@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState, useMemo, useCall
 import { Product, ProductVariant, CartItem, DeliveryType, Coupon } from '@/lib/types/ecommerce';
 import { calculateDynamicShippingFee } from '@/lib/services/dhl-service';
 import { toast } from 'sonner';
+import { productToMetaData, trackMetaEvent } from '@/lib/meta/pixel';
 
 interface CartContextType {
   items: CartItem[];
@@ -173,6 +174,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const variantText = variant ? ` (${variant.value})` : '';
     toast.success(`${product.name}${variantText} sepete eklendi!`);
     setIsDrawerOpen(true);
+    trackMetaEvent('AddToCart', productToMetaData(product, variant, Math.max(1, Math.min(quantity, effectiveStock))));
   };
 
   const removeItem = (productId: string, variantId?: string | null) => {

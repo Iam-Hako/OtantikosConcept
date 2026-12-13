@@ -26,6 +26,7 @@ import {
   MapPin
 } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-store';
+import { productUnitPrice, trackMetaEvent } from '@/lib/meta/pixel';
 import { useAuth } from '@/lib/store/auth-context';
 import { TURKISH_PROVINCES } from '@/lib/data/provinces-and-districts';
 import { DataService } from '@/lib/data/store-data';
@@ -61,6 +62,25 @@ function CheckoutContent() {
     kdvAmount,
     clearCart,
   } = useCart();
+
+  // Meta: ödeme sayfasına girildiğinde bir kez InitiateCheckout
+  const initiateCheckoutSentRef = useRef(false);
+  useEffect(() => {
+    if (initiateCheckoutSentRef.current || items.length === 0) return;
+    initiateCheckoutSentRef.current = true;
+    const contents = items.map((it) => ({
+      id: it.product.id,
+      quantity: it.quantity,
+      item_price: Number(productUnitPrice(it.product, it.variant).toFixed(2)),
+    }));
+    trackMetaEvent('InitiateCheckout', {
+      content_type: 'product',
+      content_ids: contents.map((c) => c.id),
+      contents,
+      num_items: contents.reduce((a, c) => a + c.quantity, 0),
+      value: Number(Number(total).toFixed(2)),
+    });
+  }, [items, total]);
 
   // Pre-launch email notification state
   const [notifyEmail, setNotifyEmail] = useState(user?.email || '');
