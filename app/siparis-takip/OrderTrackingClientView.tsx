@@ -248,7 +248,7 @@ export default function OrderTrackingClientView({
                 </p>
               </div>
             ) : (() => {
-              const payInfo = formatOrderPaymentSummary(order.payment_method, order.payment_status);
+              const payInfo = formatOrderPaymentSummary(order.payment_method, order.payment_status, order.created_at);
               return (
               <div className="bg-white rounded-3xl border border-stone-200 p-5 sm:p-10 shadow-2xs space-y-6 sm:space-y-8 animate-slide-up">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 sm:pb-6 border-b border-stone-100">

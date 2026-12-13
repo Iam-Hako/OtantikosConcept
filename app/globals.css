@@ -208,3 +208,9 @@ html[dir="rtl"] .tabular-nums {
   unicode-bidi: embed;
 }
 
+
+
+/* Mobil menü açıkken yüzen bildirim / uygulama yükleme balonlarını gizle */
+body[data-mobile-menu="open"] .otk-floating-prompt {
+  display: none !important;
+}

@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Lock, Mail, User, Eye, EyeOff } from 'lucide-react';
+import { Lock, Mail, User, Eye, EyeOff, Ticket } from 'lucide-react';
 import { useAuth } from '@/lib/store/auth-context';
 import GoogleAuthButton from '@/components/GoogleAuthButton';
 import { toast } from 'sonner';
@@ -17,6 +17,18 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [signupCoupon, setSignupCoupon] = useState<{ code: string; description: string } | null>(null);
+
+  // Admin panelinde "Üyenin ilk siparişi" veya "Sadece üyeler" olarak işaretlenmiş, önerilen kupon
+  useEffect(() => {
+    fetch('/api/coupons/validate')
+      .then((r) => r.json())
+      .then((d) => {
+        const c = (d.coupons || []).find((x: any) => x.audience === 'first_order') || (d.coupons || []).find((x: any) => x.audience === 'registered');
+        if (c) setSignupCoupon({ code: c.code, description: c.description });
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,7 +42,10 @@ export default function RegisterPage() {
     const res = await signUpWithEmail(email, password, fullName);
     setIsLoading(false);
     if (res.success) {
-      toast.success('Hesabınız başarıyla oluşturuldu!');
+      toast.success('Hesabınız başarıyla oluşturuldu!', signupCoupon ? {
+        description: `İlk siparişinizde ${signupCoupon.code} kodunu kullanmayı unutmayın.`,
+        duration: 8000,
+      } : undefined);
       router.push('/');
     } else {
       toast.error(res.error || 'Kayıt oluşturulamadı.');
@@ -49,6 +64,18 @@ export default function RegisterPage() {
             Hızlı sipariş, kargo takibi ve size özel avantajlar için kaydolun.
           </p>
         </div>
+
+        {signupCoupon && (
+          <div className="flex items-center gap-3 p-4 rounded-2xl bg-red-50 border border-red-200">
+            <div className="w-10 h-10 shrink-0 rounded-xl bg-[#e60012] text-white flex items-center justify-center">
+              <Ticket className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-stone-900">Üyelere özel: <span className="font-mono text-[#e60012]">{signupCoupon.code}</span></div>
+              <div className="text-xs text-stone-600 leading-snug">{signupCoupon.description}</div>
+            </div>
+          </div>
+        )}
 
         <div className="bg-white p-5 sm:p-8 rounded-3xl border border-stone-200 shadow-2xs space-y-5">
           <GoogleAuthButton mode="register" redirectTo="/" />

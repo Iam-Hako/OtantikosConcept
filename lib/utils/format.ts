@@ -177,7 +177,8 @@ export function convertGoogleDriveVideoUrl(url: string): string {
 
 export function formatOrderPaymentSummary(
   paymentMethod?: string | null,
-  paymentStatus?: string | null
+  paymentStatus?: string | null,
+  createdAt?: string | null
 ): { label: string; shortLabel: string; badgeClass: string; isPaid: boolean } {
   const method = (paymentMethod || 'credit_card').toLowerCase().trim();
   const status = (paymentStatus || 'pending').toLowerCase().trim();
@@ -193,8 +194,8 @@ export function formatOrderPaymentSummary(
 
   if (status === 'failed') {
     return {
-      label: 'Ödeme Başarısız / İptal',
-      shortLabel: 'Ödeme Başarısız',
+      label: 'Ödeme Başarısız / Tamamlanmadı',
+      shortLabel: 'Ödeme Tamamlanmadı',
       badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
       isPaid: false,
     };
@@ -240,8 +241,20 @@ export function formatOrderPaymentSummary(
     };
   }
 
+  // Kredi kartı + pending: sipariş, müşteri iyzico ödeme ekranına gitmeden önce oluşturulur.
+  // iyzico formu 30 dk geçerli; bu süreyi aşan pending sipariş = müşteri ödemeyi tamamlamadı.
+  const ageMinutes = createdAt ? (Date.now() - new Date(createdAt).getTime()) / 60000 : 0;
+  if (createdAt && ageMinutes > 35) {
+    return {
+      label: 'Ödeme Tamamlanmadı (müşteri ödeme ekranından çıktı)',
+      shortLabel: 'Ödeme Tamamlanmadı',
+      badgeClass: 'bg-stone-100 text-stone-600 border-stone-200',
+      isPaid: false,
+    };
+  }
+
   return {
-    label: 'Kredi Kartı (Ödeme Bekleniyor)',
+    label: 'Kredi Kartı (Müşteri şu an ödeme ekranında)',
     shortLabel: 'Ödeme Bekleniyor',
     badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
     isPaid: false,

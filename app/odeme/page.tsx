@@ -389,11 +389,15 @@ function CheckoutContent() {
           return;
         }
 
-        if (result.checkoutFormContent) {
+        // iyzico'nun barındırdığı ödeme sayfasına yönlendir. Sayfa içine gömülen form
+        // (özellikle iPhone Safari'de 3D Secure adımında) yarıda kalabiliyor ve sipariş
+        // "Ödeme bekleniyor" durumunda asılı kalıyordu. Gömülü form yalnızca yedek.
+        if (result.paymentPageUrl && !result.isSimulated) {
+          window.location.href = result.paymentPageUrl;
+          return;
+        } else if (result.checkoutFormContent) {
           setIyzicoHtml(result.checkoutFormContent);
           setIsIyzicoModalOpen(true);
-        } else if (result.paymentPageUrl && !result.isSimulated) {
-          window.location.href = result.paymentPageUrl;
         } else {
           router.push('/yakinda');
         }

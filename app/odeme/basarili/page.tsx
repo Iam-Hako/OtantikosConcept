@@ -6,12 +6,22 @@ import { useSearchParams } from 'next/navigation';
 import { CheckCircle2, Package, Truck, ArrowRight, Home } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { trackMetaEvent } from '@/lib/meta/pixel';
+import { useCart } from '@/lib/store/cart-store';
 
 function OrderSuccessContent() {
   const searchParams = useSearchParams();
   const orderNumber = searchParams?.get('order_number') || '';
   const email = searchParams?.get('email') || '';
   const paidValue = Number(searchParams?.get('value') || '');
+  const { clearCart } = useCart();
+
+  // Kartla ödemede müşteri iyzico sayfasından buraya döner; ödeme onaylandıysa sepeti boşalt.
+  useEffect(() => {
+    if (orderNumber && !orderNumber.startsWith('sim-') && searchParams?.get('status') === 'success') {
+      clearCart();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orderNumber]);
 
   // Meta: tarayıcı Purchase olayı. Sunucu (Conversions API) aynı event_id ile
   // zaten gönderdiği için Meta bu ikisini tek satın alma olarak sayar.

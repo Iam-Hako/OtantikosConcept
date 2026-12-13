@@ -69,6 +69,16 @@ export default function Navbar({ initialCategories = [] }: NavbarProps) {
     };
   }, []);
 
+  // Menü açıkken alttaki bildirim/kurulum balonları menünün üstüne binmesin
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (isMobileMenuOpen) document.body.dataset.mobileMenu = 'open';
+    else delete document.body.dataset.mobileMenu;
+    return () => {
+      delete document.body.dataset.mobileMenu;
+    };
+  }, [isMobileMenuOpen]);
+
   // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -437,103 +447,67 @@ export default function Navbar({ initialCategories = [] }: NavbarProps) {
               </button>
             </div>
 
-            {/* Drawer Content: Scrollable Colorful Cards (Image 4) */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3">
-              {/* Language Selector in Mobile Drawer */}
-              <div className="pb-3 border-b border-stone-200/80 mb-2">
-                <LanguageSelector variant="mobile" />
+            {/* Drawer Content: önce kategoriler, dil seçimi en altta */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              {/* Tüm ürünler + hızlı filtreler */}
+              <div className="space-y-2">
+                <Link
+                  href="/kategori/tum-urunler"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center justify-between h-14 px-4 rounded-2xl bg-[#e60012] text-white shadow-sm active:scale-[0.98] transition-transform"
+                >
+                  <span className="font-bold text-base">{t('nav.all_products', 'Tüm Ürünler')}</span>
+                  <span className="text-2xl select-none">🎒</span>
+                </Link>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { label: t('nav.discounted', 'İndirimli'), emoji: '🏷️' },
+                    { label: t('nav.new_arrivals', 'Yeni'), emoji: '⭐' },
+                    { label: t('nav.popular', 'Popüler'), emoji: '✨' },
+                  ].map((chip) => (
+                    <Link
+                      key={chip.label}
+                      href="/kategori/tum-urunler"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="flex flex-col items-center justify-center gap-0.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200/80 text-[11px] font-bold text-stone-800 active:scale-[0.97] transition-transform"
+                    >
+                      <span className="text-lg leading-none select-none">{chip.emoji}</span>
+                      <span className="truncate max-w-full px-1">{chip.label}</span>
+                    </Link>
+                  ))}
+                </div>
               </div>
 
-              {/* Card 1: Tüm Ürünler (Bright Red) */}
-              <Link
-                href="/kategori/tum-urunler"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="relative flex items-center justify-between h-16 sm:h-20 px-5 rounded-2xl bg-gradient-to-r from-[#e60012] via-[#ea1c2d] to-[#f43f5e] text-white shadow-sm overflow-hidden group active:scale-[0.98] transition-transform"
-              >
-                <span className="font-bold text-base sm:text-lg z-10 drop-shadow-xs">{t('nav.all_products', 'Tüm Ürünler')}</span>
-                <div className="text-3xl sm:text-4xl group-hover:scale-110 transition-transform select-none">
-                  🎒
-                </div>
-                <div className="absolute -right-2 -bottom-2 w-20 h-20 bg-white/10 rounded-full blur-xs pointer-events-none" />
-              </Link>
-
-              {/* Card 2: İndirimli Ürünler (Vibrant Orange) */}
-              <Link
-                href="/kategori/tum-urunler"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="relative flex items-center justify-between h-16 sm:h-20 px-5 rounded-2xl bg-gradient-to-r from-[#ea580c] via-[#f97316] to-[#fb923c] text-white shadow-sm overflow-hidden group active:scale-[0.98] transition-transform"
-              >
-                <span className="font-bold text-base sm:text-lg z-10 drop-shadow-xs">{t('nav.discounted', 'İndirimli Ürünler')}</span>
-                <div className="text-3xl sm:text-4xl group-hover:scale-110 transition-transform select-none">
-                  🛍️
-                </div>
-                <div className="absolute -right-2 -bottom-2 w-20 h-20 bg-white/10 rounded-full blur-xs pointer-events-none" />
-              </Link>
-
-              {/* Card 3: Yeni (Sky/Cyan Blue) */}
-              <Link
-                href="/kategori/tum-urunler"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="relative flex items-center justify-between h-16 sm:h-20 px-5 rounded-2xl bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#38bdf8] text-white shadow-sm overflow-hidden group active:scale-[0.98] transition-transform"
-              >
-                <span className="font-bold text-base sm:text-lg z-10 drop-shadow-xs">{t('nav.new_arrivals', 'Yeni Gelenler')}</span>
-                <div className="text-2xl sm:text-3xl font-black italic bg-white text-[#0284c7] px-2.5 py-0.5 rounded-lg shadow-xs group-hover:scale-105 transition-transform">
-                  NEW!
-                </div>
-                <div className="absolute -right-2 -bottom-2 w-20 h-20 bg-white/10 rounded-full blur-xs pointer-events-none" />
-              </Link>
-
-              {/* Card 4: Popüler / Lisanslı (Rose Pink) */}
-              <Link
-                href="/kategori/tum-urunler"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="relative flex items-center justify-between h-16 sm:h-20 px-5 rounded-2xl bg-gradient-to-r from-[#db2777] via-[#ec4899] to-[#f472b6] text-white shadow-sm overflow-hidden group active:scale-[0.98] transition-transform"
-              >
-                <span className="font-bold text-base sm:text-lg z-10 drop-shadow-xs">{t('nav.popular', 'Popüler & Lisanslar')}</span>
-                <div className="text-3xl sm:text-4xl group-hover:scale-110 transition-transform select-none">
-                  ✨
-                </div>
-                <div className="absolute -right-2 -bottom-2 w-20 h-20 bg-white/10 rounded-full blur-xs pointer-events-none" />
-              </Link>
-
-              {/* Dynamic Categories with Rich Gradient Variations */}
-              {categories.map((cat, idx) => {
-                const gradients = [
-                  'from-[#b45309] via-[#d97706] to-[#f59e0b]', // Golden amber
-                  'from-[#059669] via-[#10b981] to-[#34d399]', // Emerald green
-                  'from-[#7c3aed] via-[#8b5cf6] to-[#a78bfa]', // Purple
-                  'from-[#be185d] via-[#e11d48] to-[#f43f5e]', // Magenta rose
-                  'from-[#0891b2] via-[#06b6d4] to-[#22d3ee]', // Cyan
-                  'from-[#c2410c] via-[#ea580c] to-[#fb923c]', // Terracotta
-                ];
-                const grad = gradients[idx % gradients.length];
-
-                return (
-                  <Link
-                    key={cat.id}
-                    href={`/kategori/${cat.slug}`}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={`relative flex items-center justify-between h-16 sm:h-20 px-5 rounded-2xl bg-gradient-to-r ${grad} text-white shadow-sm overflow-hidden group active:scale-[0.98] transition-transform`}
-                  >
-                    <span className="font-bold text-base sm:text-lg z-10 drop-shadow-xs">{cat.name}</span>
-                    <div className="flex items-center gap-2 z-10">
-                      {cat.image_url ? (
-                        <div className="w-12 h-12 rounded-xl overflow-hidden bg-white/20 p-0.5 shadow-xs shrink-0">
-                          <img src={cat.image_url} alt={cat.name} className="w-full h-full object-cover rounded-lg" />
-                        </div>
-                      ) : (
-                        <span className="text-3xl group-hover:scale-110 transition-transform select-none">
-                          {cat.icon || '🧸'}
+              {/* Kategoriler */}
+              {categories.length > 0 && (
+                <div>
+                  <div className="px-1 pb-2 text-[11px] font-bold text-stone-400 uppercase tracking-wider">
+                    {t('nav.categories', 'Kategoriler')}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {categories.map((cat) => (
+                      <Link
+                        key={cat.id}
+                        href={`/kategori/${cat.slug}`}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex items-center gap-2.5 min-h-[56px] p-2.5 rounded-2xl bg-white border border-stone-200 hover:border-[#e60012]/50 shadow-2xs active:scale-[0.98] transition"
+                      >
+                        <span className="w-10 h-10 shrink-0 rounded-xl bg-stone-100 flex items-center justify-center overflow-hidden">
+                          {cat.image_url ? (
+                            <img src={cat.image_url} alt="" className="w-full h-full object-cover" />
+                          ) : (
+                            <span className="text-xl select-none">{cat.icon || '🧸'}</span>
+                          )}
                         </span>
-                      )}
-                    </div>
-                    <div className="absolute -right-2 -bottom-2 w-20 h-20 bg-white/10 rounded-full blur-xs pointer-events-none" />
-                  </Link>
-                );
-              })}
+                        <span className="text-[13px] font-bold text-stone-900 leading-tight line-clamp-2">{cat.name}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Quick Store Links */}
-              <div className="pt-4 border-t border-stone-100 space-y-2">
+              <div className="pt-2 space-y-2">
                 <Link
                   href="/toptan-satis"
                   onClick={() => setIsMobileMenuOpen(false)}
@@ -570,6 +544,11 @@ export default function Navbar({ initialCategories = [] }: NavbarProps) {
                   </span>
                   <ChevronDown className="w-4 h-4 -rotate-90 text-emerald-600" />
                 </a>
+              </div>
+
+              {/* Dil seçimi: en altta, sade */}
+              <div className="pt-4 border-t border-stone-100">
+                <LanguageSelector variant="mobile" />
               </div>
             </div>
           </div>

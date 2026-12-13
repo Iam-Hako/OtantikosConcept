@@ -275,7 +275,7 @@ export default function NotificationPrompt() {
         type="button"
         onClick={handleBellClick}
         title={isSubscribed ? 'Bildirimleriniz Açık' : 'Fırsat Bildirimlerini Aç'}
-        className="fixed bottom-20 left-4 lg:bottom-6 lg:left-6 z-40 p-3.5 bg-white hover:bg-stone-50 active:scale-95 text-stone-800 rounded-full shadow-2xl border border-stone-200 transition-all flex items-center justify-center group cursor-pointer"
+        className="otk-floating-prompt fixed bottom-20 left-4 lg:bottom-6 lg:left-6 z-40 p-3.5 bg-white hover:bg-stone-50 active:scale-95 text-stone-800 rounded-full shadow-2xl border border-stone-200 transition-all flex items-center justify-center group cursor-pointer"
         aria-label="Bildirim Ayarları"
       >
         {isSubscribed ? (
@@ -342,7 +342,7 @@ export default function NotificationPrompt() {
       {isVisible && !showIosGuide && !isSubscribed && (
         <aside
           aria-label="Bildirim İzni"
-          className="fixed bottom-20 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md z-50 animate-in fade-in slide-in-from-bottom-4 duration-300 pointer-events-auto"
+          className="otk-floating-prompt fixed bottom-20 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md z-50 animate-in fade-in slide-in-from-bottom-4 duration-300 pointer-events-auto"
         >
           <div className="bg-white rounded-3xl p-5 shadow-2xl border-2 border-stone-200/90 backdrop-blur-xl relative overflow-hidden">
             {/* Glow Accent */}

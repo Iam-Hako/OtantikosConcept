@@ -34,6 +34,8 @@ export default function AdminOrdersClientView({
 }) {
   const [orders, setOrders] = useState<Order[]>(initialOrders);
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [hideIncompletePayments, setHideIncompletePayments] = useState(true);
+  const [isReconciling, setIsReconciling] = useState(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Cancellation Modal State
@@ -89,12 +91,45 @@ export default function AdminOrdersClientView({
     }
   };
 
-  useEffect(() => {
+  const refreshOrders = () =>
     DataService.getOrders().then((list) => {
       if (Array.isArray(list) && list.length > 0) {
         setOrders(list);
       }
     });
+
+  // Askıda kalan "Ödeme bekleniyor" siparişleri iyzico'dan doğrula:
+  // ödenmiş ama callback'i kaybolmuş olanları kurtarır, terk edilenleri kapatır.
+  const runPaymentReconcile = async (silent: boolean) => {
+    setIsReconciling(true);
+    try {
+      const res = await fetch('/api/admin/orders/reconcile', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Kontrol yapılamadı');
+      if (data.recovered?.length) {
+        toast.success(`${data.recovered.length} siparişin ödemesi iyzico'da bulundu ve onaylandı`, {
+          description: data.recovered.join(', '),
+        });
+      }
+      if (!silent && !data.recovered?.length) {
+        toast.info(
+          data.abandoned?.length
+            ? `${data.abandoned.length} tamamlanmamış ödeme kapatıldı.`
+            : 'Askıda bekleyen ödeme yok.'
+        );
+      }
+      if (data.recovered?.length || data.abandoned?.length) await refreshOrders();
+    } catch (err: any) {
+      if (!silent) toast.error(err.message || 'Ödeme kontrolü yapılamadı.');
+    } finally {
+      setIsReconciling(false);
+    }
+  };
+
+  useEffect(() => {
+    refreshOrders();
+    runPaymentReconcile(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleConfirmDeleteOrder = async () => {
@@ -169,7 +204,15 @@ export default function AdminOrdersClientView({
     }
   };
 
+  // Ödemesi hiç tamamlanmamış kart siparişleri (gerçek satış değil, terk edilmiş ödeme denemesi)
+  const isIncompletePayment = (o: Order) =>
+    (o.payment_method || 'credit_card') === 'credit_card' &&
+    (o.payment_status === 'failed' || o.payment_status === 'pending') &&
+    !(o.payment_status === 'pending' && Date.now() - new Date(o.created_at).getTime() < 35 * 60000);
+  const incompleteCount = orders.filter(isIncompletePayment).length;
+
   const filtered = orders.filter((o) => {
+    if (hideIncompletePayments && statusFilter !== 'iptal_edildi' && isIncompletePayment(o)) return false;
     const matchesStatus = statusFilter === 'all' || o.status === statusFilter;
     if (!matchesStatus) return false;
     if (!searchQuery.trim()) return true;
@@ -237,6 +280,28 @@ export default function AdminOrdersClientView({
         </div>
       </div>
 
+      {/* Tamamlanmamış ödemeler */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 bg-amber-50/60 border border-amber-200 rounded-2xl text-xs text-amber-900">
+        <label className="flex items-center gap-2 font-semibold cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={hideIncompletePayments}
+            onChange={(e) => setHideIncompletePayments(e.target.checked)}
+            className="w-4 h-4 accent-[#e60012]"
+          />
+          <span>Ödemesi tamamlanmamış denemeleri gizle ({incompleteCount})</span>
+        </label>
+        <button
+          type="button"
+          onClick={() => runPaymentReconcile(false)}
+          disabled={isReconciling}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-amber-300 hover:bg-amber-100 rounded-xl font-bold disabled:opacity-60 cursor-pointer"
+        >
+          <CreditCard className="w-3.5 h-3.5" />
+          <span>{isReconciling ? 'Kontrol ediliyor…' : "Askıdaki ödemeleri iyzico'dan kontrol et"}</span>
+        </button>
+      </div>
+
       {/* Mobile Card List (< md) */}
       <div className="md:hidden space-y-3">
         {filtered.length === 0 ? (
@@ -245,7 +310,7 @@ export default function AdminOrdersClientView({
           </div>
         ) : (
           filtered.map((ord) => {
-            const paymentInfo = formatOrderPaymentSummary(ord.payment_method, ord.payment_status);
+            const paymentInfo = formatOrderPaymentSummary(ord.payment_method, ord.payment_status, ord.created_at);
             return (
             <div key={ord.id} className="p-4 bg-white rounded-2xl border border-stone-200 shadow-2xs space-y-3">
               <div className="flex items-center justify-between border-b border-stone-100 pb-2.5 text-xs">
@@ -421,7 +486,7 @@ export default function AdminOrdersClientView({
             </thead>
             <tbody className="divide-y divide-stone-100">
               {filtered.map((ord) => {
-                const paymentInfo = formatOrderPaymentSummary(ord.payment_method, ord.payment_status);
+                const paymentInfo = formatOrderPaymentSummary(ord.payment_method, ord.payment_status, ord.created_at);
                 return (
                 <tr key={ord.id} className="hover:bg-stone-50 transition">
                   

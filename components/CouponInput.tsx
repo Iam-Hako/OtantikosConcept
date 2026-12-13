@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useCart } from '@/lib/store/cart-store';
+import { describeCoupon } from '@/lib/utils/coupon-math';
+import type { Coupon } from '@/lib/types/ecommerce';
 import { Tag, Check, X, ArrowRight, Loader2, Sparkles } from 'lucide-react';
 
 interface CouponInputProps {
@@ -14,6 +16,20 @@ export function CouponInput({ className = '', variant = 'full' }: CouponInputPro
   const [couponCode, setCouponCode] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [suggestions, setSuggestions] = useState<Coupon[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/coupons/validate')
+      .then((r) => r.json())
+      .then((d) => {
+        if (!cancelled && Array.isArray(d.coupons)) setSuggestions(d.coupons);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -138,24 +154,29 @@ export function CouponInput({ className = '', variant = 'full' }: CouponInputPro
         </form>
       )}
 
-      {/* Haute Couture Suggestion Pills */}
-      <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-        <span className="text-[11px] font-medium text-stone-400 flex items-center gap-1">
-          <Sparkles className="h-3 w-3 text-amber-500" />
-          Fırsat:
-        </span>
-        <button
-          type="button"
-          onClick={() => handleApplyPreset('OTANTIKOS50')}
-          disabled={isLoading}
-          className="group inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50/70 px-2.5 py-1 text-[11px] font-medium text-amber-900 transition-all hover:border-amber-300 hover:bg-amber-100/90 active:scale-95 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200"
-        >
-          <span className="font-mono font-bold tracking-wider">OTANTIKOS50</span>
-          <span className="text-[10px] text-amber-700 dark:text-amber-300">
-            (500 ₺ üzeri 50 ₺ indirim)
+      {/* Admin panelinden "sepette öner" işaretli kuponlar */}
+      {suggestions.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          <span className="text-[11px] font-medium text-stone-400 flex items-center gap-1">
+            <Sparkles className="h-3 w-3 text-amber-500" />
+            Fırsat:
           </span>
-        </button>
-      </div>
+          {suggestions.slice(0, 3).map((s) => (
+            <button
+              key={s.code}
+              type="button"
+              onClick={() => handleApplyPreset(s.code)}
+              disabled={isLoading}
+              className="group inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50/70 px-2.5 py-1 text-[11px] font-medium text-amber-900 transition-all hover:border-amber-300 hover:bg-amber-100/90 active:scale-95 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200"
+            >
+              <span className="font-mono font-bold tracking-wider">{s.code}</span>
+              <span className="text-[10px] text-amber-700 dark:text-amber-300">
+                ({describeCoupon(s)}{s.audience && s.audience !== 'all' ? ' · üyelere' : ''})
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

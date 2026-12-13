@@ -86,7 +86,7 @@ export default function PwaInstallPrompt() {
   return (
     <aside
       aria-label="Uygulamayı Yükle"
-      className="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-sm z-40 animate-in fade-in slide-in-from-bottom-5 duration-300 pointer-events-auto"
+      className="otk-floating-prompt fixed bottom-20 lg:bottom-6 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-sm z-40 animate-in fade-in slide-in-from-bottom-5 duration-300 pointer-events-auto"
     >
       <div className="bg-stone-900 text-white rounded-3xl p-4 sm:p-5 shadow-2xl border border-stone-700/80 relative overflow-hidden backdrop-blur-md">
         {/* Close Button */}
