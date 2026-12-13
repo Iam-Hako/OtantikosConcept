@@ -90,6 +90,7 @@ export default async function RootLayout({
   return (
     <html lang={initialLang} dir={isRTL ? 'rtl' : 'ltr'} className={`bg-white ${isRTL ? 'rtl' : ''}`}>
       <head>
+        <meta name="business-profile-verification" content="FxYwmgsgLzqymTpJUgGSqHEeu01Zbwa2bUoauuGwVbE" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
