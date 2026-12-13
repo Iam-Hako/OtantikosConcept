@@ -34,6 +34,7 @@ import { useWishlist } from '@/lib/store/wishlist-store';
 import { formatPrice, convertGoogleDriveVideoUrl, safeDecodeURIComponent } from '@/lib/utils/format';
 import ProductCard from '@/components/ProductCard';
 import { toast } from 'sonner';
+import { trackMetaEvent } from '@/lib/analytics/meta-pixel';
 
 interface ProductDetailClientViewProps {
   initialProduct: Product | null;
@@ -76,6 +77,22 @@ export default function ProductDetailClientView({
   const [questions, setQuestions] = useState<Question[]>(initialQuestions);
   const [reviews, setReviews] = useState<Review[]>(initialReviews);
   const [isLoading, setIsLoading] = useState<boolean>(!initialProduct);
+
+  // Meta Pixel: ürün görüntüleme (her ürün için bir kez)
+  const viewedProductIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!product || viewedProductIdRef.current === product.id) return;
+    viewedProductIdRef.current = product.id;
+    const price = Number(product.variants?.[0]?.price_override ?? product.price) || 0;
+    trackMetaEvent('ViewContent', {
+      content_ids: [product.id],
+      content_name: product.name,
+      content_type: 'product',
+      contents: [{ id: product.id, quantity: 1, item_price: price }],
+      value: price,
+      currency: 'TRY',
+    });
+  }, [product]);
 
   // Optical Lens Zoom State
   const [isZooming, setIsZooming] = useState<boolean>(false);

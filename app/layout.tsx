@@ -16,6 +16,7 @@ import MobileBottomNav from '@/components/MobileBottomNav';
 import CartDrawer from '@/components/CartDrawer';
 import LiveChatWidget from '@/components/LiveChatWidget';
 import CookieConsent from '@/components/CookieConsent';
+import MetaPixel from '@/components/MetaPixel';
 import NavigationLoader from '@/components/NavigationLoader';
 import NotificationPrompt from '@/components/NotificationPrompt';
 import PwaInstallPrompt from '@/components/PwaInstallPrompt';
@@ -118,6 +119,9 @@ export default async function RootLayout({
                   <LiveChatWidget />
                 </Suspense>
                 <CookieConsent />
+                <Suspense fallback={null}>
+                  <MetaPixel />
+                </Suspense>
                 <Suspense fallback={null}>
                   <NotificationPrompt />
                 </Suspense>
