@@ -19,20 +19,7 @@
     touch-action: manipulation;
   }
 
-  /* Prevent iOS Safari auto-zoom on mobile inputs/textareas/selects */
-  input:not([type="checkbox"]):not([type="radio"]),
-  textarea,
-  select {
-    font-size: 16px;
-  }
-
-  @screen sm {
-    input:not([type="checkbox"]):not([type="radio"]),
-    textarea,
-    select {
-      font-size: inherit;
-    }
-  }
+  /* iOS Safari giriş alanı zoom'u: aşağıda, katman dışında (utility'leri ezmesi için) tanımlı */
 
   /* Momentum smooth scrolling on iOS containers */
   .overflow-y-auto,
@@ -208,3 +195,32 @@ html[dir="rtl"] .tabular-nums {
   unicode-bidi: embed;
 }
 
+
+
+/* Mobil menü açıkken yüzen bildirim / uygulama yükleme balonlarını gizle */
+body[data-mobile-menu="open"] .otk-floating-prompt {
+  display: none !important;
+}
+
+/* ==========================================================
+   MOBİL SIĞMA GÜVENCELERİ
+   ========================================================== */
+
+/* iOS Safari, 16px'ten küçük yazı boyutlu bir alana dokunulunca sayfayı
+   yakınlaştırır ve sayfa ekrana sığmaz hale gelir. text-xs gibi utility
+   sınıflarını ezmek için katman dışında ve !important ile tanımlanır. */
+@media (max-width: 639.98px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* Tek bir taşan öğe tüm sayfayı yana kaydırmasın. clip, hidden'ın aksine
+   sticky başlığı bozmaz. */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}

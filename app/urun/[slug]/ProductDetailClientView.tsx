@@ -358,18 +358,18 @@ export default function ProductDetailClientView({
       <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
         
         {/* 1. BREADCRUMBS */}
-        <nav className="text-xs text-stone-500 flex items-center gap-1.5">
-          <Link href="/" className="hover:text-[#e60012] transition">Ana Sayfa</Link>
+        <nav className="text-xs text-stone-500 flex items-center gap-1.5 min-w-0">
+          <Link href="/" className="hover:text-[#e60012] transition whitespace-nowrap shrink-0">Ana Sayfa</Link>
           <span>/</span>
           {product.category && (
             <>
-              <Link href={`/kategori/${product.category.slug}`} className="hover:text-[#e60012] transition">
+              <Link href={`/kategori/${product.category.slug}`} className="hover:text-[#e60012] transition whitespace-nowrap truncate max-w-[40%] sm:max-w-none">
                 {product.category.name}
               </Link>
               <span>/</span>
             </>
           )}
-          <span className="text-stone-900 font-semibold truncate max-w-xs">{product.name}</span>
+          <span className="text-stone-900 font-semibold truncate min-w-0 max-w-xs">{product.name}</span>
         </nav>
 
         {/* 2. PRODUCT MAIN GALLERY & BUYING PANEL */}
@@ -708,14 +708,14 @@ export default function ProductDetailClientView({
                     href={`https://wa.me/905374676590?text=${encodeURIComponent(`Merhaba Otantikos Concept, "${product.name}" ürününüz hakkında mağazadan teslimat veya toptan bilgi almak istiyorum.`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2"
+                    className="flex-1 min-w-0 py-3 px-3 sm:px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2"
                   >
                     <MessageSquare className="w-4 h-4" />
                     <span>WhatsApp ile Mağazadan Bilgi Al</span>
                   </a>
                   <button
                     onClick={() => toggleFavorite(product)}
-                    className="p-3 rounded-xl border border-stone-300 hover:border-rose-400 text-stone-700 hover:text-rose-600 bg-white transition"
+                    className="p-3 shrink-0 rounded-xl border border-stone-300 hover:border-rose-400 text-stone-700 hover:text-rose-600 bg-white transition"
                     aria-label="Favoriye Ekle"
                   >
                     <Heart className={`w-5 h-5 ${isFavorite(product.id) ? 'fill-rose-500 text-rose-500' : ''}`} />
@@ -723,9 +723,9 @@ export default function ProductDetailClientView({
                 </div>
               </div>
             ) : !isOutOfStock ? (
-              <div className="flex gap-3">
+              <div className="flex gap-2 sm:gap-3">
                 {/* Stepper */}
-                <div className="flex items-center border border-stone-300 rounded-xl bg-white px-2">
+                <div className="flex items-center shrink-0 border border-stone-300 rounded-xl bg-white px-1 sm:px-2">
                   <button
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     disabled={quantity <= 1}
@@ -748,7 +748,7 @@ export default function ProductDetailClientView({
                 {/* Main CTA */}
                 <button
                   onClick={() => addItem(product, selectedVariant, quantity)}
-                  className="flex-1 py-3.5 px-6 bg-[#e60012] hover:bg-[#c90010] text-white font-bold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99]"
+                  className="flex-1 min-w-0 py-3.5 px-3 sm:px-6 bg-[#e60012] hover:bg-[#c90010] text-white font-bold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2 whitespace-nowrap hover:scale-[1.01] active:scale-[0.99]"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>Sepete Ekle</span>
@@ -757,7 +757,7 @@ export default function ProductDetailClientView({
                 {/* Wishlist Button */}
                 <button
                   onClick={() => toggleFavorite(product)}
-                  className="p-3.5 rounded-xl border border-stone-300 hover:border-rose-400 text-stone-700 hover:text-rose-600 bg-white transition"
+                  className="p-3 sm:p-3.5 shrink-0 rounded-xl border border-stone-300 hover:border-rose-400 text-stone-700 hover:text-rose-600 bg-white transition"
                   aria-label="Favoriye Ekle"
                 >
                   <Heart className={`w-5 h-5 ${isFavorite(product.id) ? 'fill-rose-500 text-rose-500' : ''}`} />
@@ -1004,9 +1004,9 @@ export default function ProductDetailClientView({
               onChange={(e) => setNewReviewName(e.target.value)}
               className="text-xs p-2.5 bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-[#e60012]"
             />
-            <div className="flex items-center gap-2 bg-white px-3 py-2 border border-stone-300 rounded-lg">
+            <div className="flex flex-wrap items-center gap-2 bg-white px-3 py-2 border border-stone-300 rounded-lg">
               <span className="text-xs text-stone-600">Puanınız:</span>
-              <div className="flex gap-1">
+              <div className="flex gap-0.5">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}

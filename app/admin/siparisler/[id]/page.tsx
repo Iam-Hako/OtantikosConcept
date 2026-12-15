@@ -287,7 +287,7 @@ export default function OrderDetailPage() {
     return <div className="p-8 text-center text-xs text-stone-500">Sipariş yükleniyor...</div>;
   }
 
-  const paymentSummary = formatOrderPaymentSummary(order.payment_method, order.payment_status);
+  const paymentSummary = formatOrderPaymentSummary(order.payment_method, order.payment_status, order.created_at);
 
   return (
     <div className="max-w-5xl mx-auto space-y-8 pb-16">

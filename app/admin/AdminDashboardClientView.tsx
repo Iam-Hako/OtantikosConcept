@@ -245,7 +245,7 @@ export default function AdminDashboardClientView({
         {/* Mobile Recent Orders Cards (< md) */}
         <div className="md:hidden space-y-2.5">
           {orders.slice(0, 5).map((ord) => {
-            const payInfo = formatOrderPaymentSummary(ord.payment_method, ord.payment_status);
+            const payInfo = formatOrderPaymentSummary(ord.payment_method, ord.payment_status, ord.created_at);
             return (
             <div key={ord.id} className="p-3 bg-stone-50 rounded-xl border border-stone-200 text-xs space-y-1.5">
               <div className="flex items-center justify-between">
@@ -307,7 +307,7 @@ export default function AdminDashboardClientView({
             </thead>
             <tbody className="divide-y divide-stone-100">
               {orders.slice(0, 5).map((ord) => {
-                const payInfo = formatOrderPaymentSummary(ord.payment_method, ord.payment_status);
+                const payInfo = formatOrderPaymentSummary(ord.payment_method, ord.payment_status, ord.created_at);
                 return (
                 <tr key={ord.id} className="hover:bg-stone-50 transition">
                   <td className="py-3 font-mono font-bold text-stone-900">{ord.order_number}</td>

@@ -114,7 +114,7 @@ export default function HeroBannerSlider({ initialBanners }: HeroBannerSliderPro
   return (
     <section className="w-full max-w-[1840px] mx-auto px-2 sm:px-6 lg:px-8 pt-1 sm:pt-2">
       <div
-        className="relative group overflow-hidden rounded-2xl sm:rounded-[2.5rem] border border-stone-200/90 shadow-xl shadow-red-950/[0.04] bg-stone-100 select-none aspect-[4/5] min-h-[420px] sm:aspect-[16/7] sm:min-h-[340px] lg:min-h-[460px]"
+        className="relative group overflow-hidden rounded-2xl sm:rounded-[2.5rem] border border-stone-200/90 shadow-xl shadow-red-950/[0.04] bg-stone-100 select-none w-full aspect-[4/5] sm:aspect-[16/7] sm:min-h-[340px] lg:min-h-[460px]"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         onTouchStart={handleTouchStart}

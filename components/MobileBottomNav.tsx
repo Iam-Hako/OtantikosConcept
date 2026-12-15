@@ -36,27 +36,27 @@ export default function MobileBottomNav() {
   };
 
   return (
-    <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] px-3 shadow-lg">
-      <div className="flex items-center justify-around">
+    <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] px-1.5 sm:px-3 shadow-lg">
+      <div className="flex items-center justify-around max-w-md mx-auto">
         {/* Home */}
         <Link
           href="/"
-          className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium py-1 px-2.5 min-w-[56px] active:scale-90 transition-transform ${
+          className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium py-1 px-1 flex-1 min-w-0 whitespace-nowrap active:scale-90 transition-transform ${
             pathname === '/' ? 'text-amber-700 font-bold' : 'text-stone-500 hover:text-stone-900'
           }`}
         >
           <Home className="w-5 h-5" />
-          <span>{t('nav.home', 'Ana Sayfa')}</span>
+          <span className="max-w-full truncate">{t('nav.home', 'Ana Sayfa')}</span>
         </Link>
 
         {/* Categories */}
         <button
           type="button"
           onClick={handleOpenCategories}
-          className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium py-1 px-2.5 min-w-[56px] active:scale-90 transition-transform text-stone-500 hover:text-stone-900 cursor-pointer"
+          className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium py-1 px-1 flex-1 min-w-0 whitespace-nowrap active:scale-90 transition-transform text-stone-500 hover:text-stone-900 cursor-pointer"
         >
           <Grid className="w-5 h-5" />
-          <span>{t('nav.categories', 'Kategoriler')}</span>
+          <span className="max-w-full truncate">{t('nav.categories', 'Kategoriler')}</span>
         </button>
 
         {/* Search */}
@@ -64,18 +64,18 @@ export default function MobileBottomNav() {
           type="button"
           onClick={handleOpenSearch}
           aria-label={t('nav.search_short', 'Canlı Arama Yap')}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium py-1 px-2.5 min-w-[56px] active:scale-90 transition-transform ${
+          className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium py-1 px-1 flex-1 min-w-0 whitespace-nowrap active:scale-90 transition-transform ${
             isSearchActive ? 'text-amber-700 font-bold' : 'text-stone-500 hover:text-stone-900'
           }`}
         >
           <Search className="w-5 h-5" />
-          <span>{t('nav.search_short', 'Canlı Ara')}</span>
+          <span className="max-w-full truncate">{t('nav.search_short', 'Canlı Ara')}</span>
         </button>
 
         {/* Wishlist */}
         <Link
           href="/favorilerim"
-          className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium py-1 px-2.5 min-w-[56px] active:scale-90 transition-transform ${
+          className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium py-1 px-1 flex-1 min-w-0 whitespace-nowrap active:scale-90 transition-transform ${
             pathname === '/favorilerim' ? 'text-amber-700 font-bold' : 'text-stone-500 hover:text-stone-900'
           }`}
         >
@@ -87,7 +87,7 @@ export default function MobileBottomNav() {
               </span>
             )}
           </div>
-          <span>{t('nav.favorites', 'Favoriler')}</span>
+          <span className="max-w-full truncate">{t('nav.favorites', 'Favoriler')}</span>
         </Link>
 
         {/* Cart Trigger */}
@@ -95,7 +95,7 @@ export default function MobileBottomNav() {
           type="button"
           onClick={openDrawer}
           aria-label={t('nav.cart', 'Sepeti Görüntüle')}
-          className="relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium py-1 px-2.5 min-w-[56px] text-stone-500 hover:text-amber-700 active:scale-90 transition-transform"
+          className="relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium py-1 px-1 flex-1 min-w-0 whitespace-nowrap text-stone-500 hover:text-amber-700 active:scale-90 transition-transform"
         >
           <div className="relative">
             <ShoppingBag className="w-5 h-5 text-stone-800" />
@@ -105,7 +105,7 @@ export default function MobileBottomNav() {
               </span>
             )}
           </div>
-          <span>{t('nav.cart', 'Sepet')}</span>
+          <span className="max-w-full truncate">{t('nav.cart', 'Sepet')}</span>
         </button>
       </div>
     </div>

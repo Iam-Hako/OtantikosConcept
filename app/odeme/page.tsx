@@ -389,11 +389,15 @@ function CheckoutContent() {
           return;
         }
 
-        if (result.checkoutFormContent) {
+        // iyzico'nun barındırdığı ödeme sayfasına yönlendir. Sayfa içine gömülen form
+        // (özellikle iPhone Safari'de 3D Secure adımında) yarıda kalabiliyor ve sipariş
+        // "Ödeme bekleniyor" durumunda asılı kalıyordu. Gömülü form yalnızca yedek.
+        if (result.paymentPageUrl && !result.isSimulated) {
+          window.location.href = result.paymentPageUrl;
+          return;
+        } else if (result.checkoutFormContent) {
           setIyzicoHtml(result.checkoutFormContent);
           setIsIyzicoModalOpen(true);
-        } else if (result.paymentPageUrl && !result.isSimulated) {
-          window.location.href = result.paymentPageUrl;
         } else {
           router.push('/yakinda');
         }
@@ -525,7 +529,7 @@ function CheckoutContent() {
             <span className="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">
               BDDK Lisanslı iyzico Sanal POS Entegrasyonu
             </span>
-            <div className="relative h-7 w-60 mx-auto opacity-90">
+            <div className="relative h-7 w-60 max-w-full mx-auto opacity-90">
               <Image
                 src="/images/iyzico/logo_band_colored.svg"
                 alt="iyzico, Visa, MasterCard, Troy"

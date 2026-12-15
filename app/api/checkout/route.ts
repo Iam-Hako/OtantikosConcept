@@ -158,15 +158,22 @@ export async function POST(request: Request) {
     let verifiedDiscountAmount = 0;
     let appliedCouponCode: string | null = null;
 
+    const sessionUser = await getAuthenticatedSessionUser();
+
     if (coupon_code && typeof coupon_code === 'string') {
-      const couponValidation = CouponService.validateCoupon(coupon_code, calculatedSubtotal);
-      if (couponValidation.valid) {
-        verifiedDiscountAmount = couponValidation.discountAmount;
-        appliedCouponCode = couponValidation.coupon?.code || coupon_code.trim().toUpperCase();
+      const couponValidation = await CouponService.validateCoupon(coupon_code, calculatedSubtotal, {
+        userId: sessionUser?.id || null,
+        email: sessionUser?.email || guest_email || null,
+        shippingFee: verifiedShippingFee,
+      });
+      if (!couponValidation.valid) {
+        return NextResponse.json({ error: couponValidation.message, coupon_error: true }, { status: 400 });
       }
+      verifiedDiscountAmount = couponValidation.discountAmount;
+      appliedCouponCode = couponValidation.coupon?.code || coupon_code.trim().toUpperCase();
     }
 
-    const verifiedTotalAmount = Math.max(0, calculatedSubtotal - verifiedDiscountAmount) + verifiedShippingFee + verifiedGiftWrapFee;
+    const verifiedTotalAmount = Math.max(0, calculatedSubtotal + verifiedShippingFee - verifiedDiscountAmount) + verifiedGiftWrapFee;
 
     const orderNumber = generateOrderNumber();
 
@@ -178,7 +185,7 @@ export async function POST(request: Request) {
 
     const order = await DataService.createOrder({
       order_number: orderNumber,
-      user_id: (await getAuthenticatedSessionUser())?.id || null,
+      user_id: sessionUser?.id || null,
       guest_email: guest_email || null,
       guest_name: guest_name || shipping_address.full_name,
       guest_phone: guest_phone || shipping_address.phone,
@@ -199,6 +206,17 @@ export async function POST(request: Request) {
       status: 'hazirlaniyor',
       admin_notes: orderAdminNotes,
     });
+
+    // Mağazada ödemeli / test siparişlerinde kupon, sipariş oluştuğu anda kullanılmış sayılır.
+    if (appliedCouponCode) {
+      await CouponService.recordRedemption({
+        code: appliedCouponCode,
+        orderNumber: order.order_number,
+        userId: sessionUser?.id || null,
+        email: guest_email || sessionUser?.email || null,
+        discountAmount: verifiedDiscountAmount,
+      });
+    }
 
     try {
       revalidatePath('/');

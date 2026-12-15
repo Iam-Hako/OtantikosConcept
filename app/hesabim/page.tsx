@@ -354,7 +354,7 @@ export default function AccountPage() {
               </div>
             ) : (
               orders.map((ord) => {
-                const payInfo = formatOrderPaymentSummary(ord.payment_method, ord.payment_status);
+                const payInfo = formatOrderPaymentSummary(ord.payment_method, ord.payment_status, ord.created_at);
                 return (
                 <div key={ord.id} className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-6 shadow-2xs space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-100 text-xs">

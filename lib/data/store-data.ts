@@ -1247,6 +1247,8 @@ export const DataService = {
           admin_notes: newOrder.admin_notes,
           payment_status: newOrder.payment_status,
           payment_method: newOrder.payment_method,
+          coupon_code: newOrder.coupon_code,
+          discount_amount: newOrder.discount_amount || 0,
         });
 
       if (!orderErr && newOrder.items && newOrder.items.length > 0) {
@@ -1297,6 +1299,19 @@ export const DataService = {
     }
 
     return newOrder;
+  },
+
+  /** iyzico ödeme formu token'ını siparişe yazar (callback gelmezse ödemeyi sonradan doğrulamak için). */
+  async setOrderPaymentToken(orderId: string, token: string): Promise<void> {
+    const order = runtimeOrders.find((o) => o.id === orderId);
+    if (order) order.payment_token = token;
+    try {
+      const { createAdminClient } = await import('@/lib/supabase/admin');
+      const supabaseAdmin = createAdminClient();
+      await supabaseAdmin.from('orders').update({ payment_token: token }).eq('id', orderId);
+    } catch (err) {
+      console.error('DataService setOrderPaymentToken error:', err);
+    }
   },
 
   async markOrderPaid(orderNumberOrId: string, paymentMethod: string = 'credit_card'): Promise<boolean> {
@@ -1373,6 +1388,22 @@ export const DataService = {
       }
     } catch (err) {
       console.error('DataService markOrderPaid Supabase error:', err);
+    }
+
+    // Kupon kullanımını ödeme kesinleştiğinde say (idempotent)
+    if (!wasAlreadyPaid && order?.coupon_code) {
+      try {
+        const { CouponService } = await import('@/lib/services/coupon-service');
+        await CouponService.recordRedemption({
+          code: order.coupon_code,
+          orderNumber: order.order_number,
+          userId: order.user_id || null,
+          email: order.guest_email || null,
+          discountAmount: Number(order.discount_amount || 0),
+        });
+      } catch (err) {
+        console.error('DataService markOrderPaid coupon redemption error:', err);
+      }
     }
 
     return true;

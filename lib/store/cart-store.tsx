@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useMemo, useCallback } from 'react';
 import { Product, ProductVariant, CartItem, DeliveryType, Coupon } from '@/lib/types/ecommerce';
+import { calculateCouponDiscount } from '@/lib/utils/coupon-math';
 import { calculateDynamicShippingFee } from '@/lib/services/dhl-service';
 import { toast } from 'sonner';
 import { productToMetaData, trackMetaEvent } from '@/lib/meta/pixel';
@@ -231,9 +232,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setHasGiftWrap(false);
     setGiftNote('');
     setAppliedCoupon(null);
+    // Depolamayı da hemen temizle: sayfa ilk açılışında çağrılırsa, yükleme efekti eski sepeti geri getirmesin.
+    try {
+      localStorage.removeItem(CART_STORAGE_KEY);
+      localStorage.removeItem(COUPON_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
   };
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+
+  // Dinamik DHL Desi Kargo Hesabı (Tahtakale Mağaza Teslim ₺0.00)
+  const { totalDesi, billableDesi, shippingFee } = calculateDynamicShippingFee(items, deliveryType);
 
   const subtotal = useMemo(() => {
     return items.reduce((sum, item) => {
@@ -242,22 +253,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }, 0);
   }, [items]);
 
-  // Dynamic Discount Calculation based on applied coupon and subtotal
+  // Kupon indirimi (sunucudaki hesapla birebir aynı; ücretsiz kargo kuponu kargo ücreti kadar düşer)
   const discountAmount = useMemo(() => {
-    if (!appliedCoupon || subtotal <= 0) return 0;
-    if (subtotal < appliedCoupon.min_order_amount) return 0;
-
-    let discount = 0;
-    if (appliedCoupon.discount_type === 'fixed') {
-      discount = Math.min(appliedCoupon.discount_value, subtotal);
-    } else if (appliedCoupon.discount_type === 'percentage') {
-      discount = subtotal * (appliedCoupon.discount_value / 100);
-      if (appliedCoupon.max_discount_amount && appliedCoupon.max_discount_amount > 0) {
-        discount = Math.min(discount, appliedCoupon.max_discount_amount);
-      }
-    }
-    return Math.round(discount * 100) / 100;
-  }, [appliedCoupon, subtotal]);
+    if (!appliedCoupon) return 0;
+    return calculateCouponDiscount(appliedCoupon, subtotal, shippingFee);
+  }, [appliedCoupon, subtotal, shippingFee]);
 
   const applyCoupon = useCallback(async (code: string): Promise<{ success: boolean; message: string; discount?: number }> => {
     const trimmed = (code || '').trim().toUpperCase();
@@ -270,7 +270,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const res = await fetch('/api/coupons/validate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: trimmed, subtotal }),
+        body: JSON.stringify({ code: trimmed, subtotal, shipping_fee: shippingFee }),
       });
       const data = await res.json();
 
@@ -286,21 +286,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       toast.error('Kupon doğrulanırken sunucu hatası oluştu.');
       return { success: false, message: 'Sunucu bağlantı hatası.' };
     }
-  }, [subtotal]);
+  }, [subtotal, shippingFee]);
 
   const removeCoupon = useCallback(() => {
     setAppliedCoupon(null);
     toast.info('İndirim kuponu sepetten kaldırıldı.');
   }, []);
 
-  // Dinamik DHL Desi Kargo Hesabı (Tahtakale Mağaza Teslim ₺0.00)
-  const { totalDesi, billableDesi, shippingFee } = calculateDynamicShippingFee(items, deliveryType);
 
   const giftWrapFee = hasGiftWrap && items.length > 0 ? GIFT_WRAP_PRICE : 0;
-  const total = Math.max(0, subtotal - discountAmount) + shippingFee + giftWrapFee;
+  const total = Math.max(0, subtotal + shippingFee - discountAmount) + giftWrapFee;
 
-  // %20 KDV dahil dökümü
-  const kdvAmount = subtotal > 0 ? (subtotal - discountAmount) - (subtotal - discountAmount) / 1.2 : 0;
+  // %20 KDV dahil dökümü (ücretsiz kargo indirimi ürün tutarını etkilemez)
+  const productDiscount = appliedCoupon?.discount_type === 'free_shipping' ? 0 : discountAmount;
+  const kdvAmount = subtotal > 0 ? (subtotal - productDiscount) - (subtotal - productDiscount) / 1.2 : 0;
 
   const removeOutOfStockItems = () => {
     setItems((prevItems) =>

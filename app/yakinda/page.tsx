@@ -61,7 +61,7 @@ export default function ComingSoonPage() {
           <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">
             Resmi BDDK Lisanslı Sanal POS Altyapısı
           </span>
-          <div className="relative h-8 w-64 mx-auto opacity-90">
+          <div className="relative h-8 w-64 max-w-full mx-auto opacity-90">
             <Image
               src="/images/iyzico/logo_band_colored.svg"
               alt="iyzico, Visa, MasterCard, Troy ile Güvenli Ödeme"

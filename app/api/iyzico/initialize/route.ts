@@ -141,19 +141,29 @@ export async function POST(request: Request) {
     // Server-side strict coupon verification
     let verifiedDiscountAmount = 0;
     let appliedCouponCode: string | null = null;
+    let appliedCouponIsFreeShipping = false;
+
+    const sessionUser = await getAuthenticatedSessionUser();
 
     if (coupon_code && typeof coupon_code === 'string') {
-      const couponValidation = CouponService.validateCoupon(coupon_code, calculatedSubtotal);
-      if (couponValidation.valid) {
-        verifiedDiscountAmount = couponValidation.discountAmount;
-        appliedCouponCode = couponValidation.coupon?.code || coupon_code.trim().toUpperCase();
+      const couponValidation = await CouponService.validateCoupon(coupon_code, calculatedSubtotal, {
+        userId: sessionUser?.id || null,
+        email: sessionUser?.email || guest_email || null,
+        shippingFee: verifiedShippingFee,
+      });
+      if (!couponValidation.valid) {
+        // Sessizce kuponsuz devam etmek müşteriyi şaşırtır: ödeme ekranında beklediğinden yüksek tutar görür.
+        return NextResponse.json({ error: couponValidation.message, coupon_error: true }, { status: 400 });
       }
+      verifiedDiscountAmount = couponValidation.discountAmount;
+      appliedCouponCode = couponValidation.coupon?.code || coupon_code.trim().toUpperCase();
+      appliedCouponIsFreeShipping = couponValidation.coupon?.discount_type === 'free_shipping';
     }
 
-    const verifiedTotalAmount = Math.max(0, calculatedSubtotal - verifiedDiscountAmount) + verifiedShippingFee + verifiedGiftWrapFee;
+    // Kupon indirimi ürün toplamından düşülür; "ücretsiz kargo" kuponu kargo ücreti kadar indirim yapar.
+    const verifiedTotalAmount = Math.max(0, calculatedSubtotal + verifiedShippingFee - verifiedDiscountAmount) + verifiedGiftWrapFee;
 
     const orderNumber = generateOrderNumber();
-    const sessionUser = await getAuthenticatedSessionUser();
 
     // Create order with pending payment status first
     const order = await DataService.createOrder({
@@ -203,9 +213,13 @@ export async function POST(request: Request) {
     // Build basket breakdown items for iyzico (Sum MUST EXACTLY equal verifiedTotalAmount)
     const iyzicoBasketItems: Array<{ id: string; name: string; category?: string; price: number }> = [];
 
+    // Ücretsiz kargo kuponunda indirim kargo kaleminden düşülür, ürün fiyatları aynı kalır.
+    const productDiscount = Math.max(0, Math.min(calculatedSubtotal, verifiedDiscountAmount - (appliedCouponIsFreeShipping ? verifiedShippingFee : 0)));
+    const effectiveShippingFee = appliedCouponIsFreeShipping ? 0 : verifiedShippingFee;
+
     // Scale product item prices if discount is applied so item breakdown matches net total
-    const discountRatio = calculatedSubtotal > 0 && verifiedDiscountAmount > 0
-      ? Math.max(0, calculatedSubtotal - verifiedDiscountAmount) / calculatedSubtotal
+    const discountRatio = calculatedSubtotal > 0 && productDiscount > 0
+      ? Math.max(0, calculatedSubtotal - productDiscount) / calculatedSubtotal
       : 1;
 
     // 1. Expand verified product items by their quantity
@@ -222,12 +236,12 @@ export async function POST(request: Request) {
     });
 
     // 2. Add shipping fee as a basket item if applicable
-    if (verifiedShippingFee > 0) {
+    if (effectiveShippingFee > 0) {
       iyzicoBasketItems.push({
         id: 'shipping-fee',
         name: `DHL Kargo Taşıma Bedeli (${dynamicShipping.totalDesi} Desi)`,
         category: 'Kargo',
-        price: verifiedShippingFee,
+        price: effectiveShippingFee,
       });
     }
 
@@ -284,6 +298,12 @@ export async function POST(request: Request) {
       return NextResponse.json({
         error: iyzicoRes.error || 'iyzico ödeme formu başlatılamadı.',
       }, { status: 400 });
+    }
+
+    if (iyzicoRes.token) {
+      // Token'ı saklıyoruz: callback hiç gelmezse (sekme kapandı, ağ koptu) admin paneli
+      // ödemeyi iyzico'dan sorgulayıp siparişi kurtarabilsin.
+      await DataService.setOrderPaymentToken(order.id, iyzicoRes.token);
     }
 
     if (iyzicoRes.isPreLaunch) {

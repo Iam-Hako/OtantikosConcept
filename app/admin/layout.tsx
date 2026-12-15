@@ -26,7 +26,8 @@ import {
   Users,
   Calculator,
   ImageIcon,
-  Bell
+  Bell,
+  Ticket
 } from 'lucide-react';
 import { useAuth } from '@/lib/store/auth-context';
 
@@ -46,6 +47,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { href: '/admin/hizli-stok', label: 'Hızlı Stok & Fiyat Izgarası', icon: Zap, badge: 'Hızlı' },
     { href: '/admin/kategoriler', label: 'Kategori Yöneticisi', icon: Layers },
     { href: '/admin/siparisler', label: 'Siparişler & Koli Fişi', icon: ShoppingBag },
+    { href: '/admin/kuponlar', label: 'İndirim Kuponları', icon: Ticket, badge: 'Yeni' },
     { href: '/admin/kargo-etiketi', label: 'Kargo Etiketi (Termal)', icon: Printer, badge: '90mm' },
     { href: '/admin/iadeler', label: 'İade Masası (RMA)', icon: RotateCcw },
     { href: '/admin/soru-cevap', label: 'Soru-Cevap Moderasyonu', icon: HelpCircle },

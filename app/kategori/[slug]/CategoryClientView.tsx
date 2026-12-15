@@ -335,7 +335,7 @@ export default function CategoryClientView({ initialProducts, initialCategories,
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as any)}
-                  className="text-xs bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 text-stone-800 font-medium focus:outline-none focus:border-[#e60012]"
+                  className="flex-1 min-w-0 sm:flex-none text-xs bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 text-stone-800 font-medium focus:outline-none focus:border-[#e60012]"
                 >
                   <option value="featured">Öne Çıkanlar</option>
                   <option value="newest">En Yeni Eklenenler</option>

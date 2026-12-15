@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { CouponService } from '@/lib/services/coupon-service';
 import { applyRateLimit } from '@/lib/security/rate-limit';
+import { getAuthenticatedSessionUser } from '@/lib/supabase/auth-guard';
+
+export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
@@ -14,7 +17,7 @@ export async function POST(request: Request) {
     if (rateLimitResponse) return rateLimitResponse;
 
     const body = await request.json().catch(() => ({}));
-    const { code, subtotal } = body;
+    const { code, subtotal, shipping_fee, email } = body;
 
     if (!code || typeof code !== 'string') {
       return NextResponse.json({
@@ -25,7 +28,14 @@ export async function POST(request: Request) {
     }
 
     const numericSubtotal = typeof subtotal === 'number' && !isNaN(subtotal) ? subtotal : 0;
-    const result = CouponService.validateCoupon(code, numericSubtotal);
+    const numericShipping = typeof shipping_fee === 'number' && !isNaN(shipping_fee) ? shipping_fee : 0;
+    const sessionUser = await getAuthenticatedSessionUser().catch(() => null);
+
+    const result = await CouponService.validateCoupon(code, numericSubtotal, {
+      userId: sessionUser?.id || null,
+      email: sessionUser?.email || (typeof email === 'string' ? email : null),
+      shippingFee: numericShipping,
+    });
 
     return NextResponse.json({
       success: result.valid,
@@ -40,30 +50,19 @@ export async function POST(request: Request) {
   }
 }
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url);
-    const code = searchParams.get('code');
-    const subtotalParam = searchParams.get('subtotal');
-
-    if (code) {
-      const subtotal = subtotalParam ? parseFloat(subtotalParam) : 0;
-      const result = CouponService.validateCoupon(code, isNaN(subtotal) ? 0 : subtotal);
-      return NextResponse.json(result);
-    }
-
-    // Return list of publicly highlightable coupons (e.g. for banners / chips)
-    const active = CouponService.getActiveCoupons().map((c) => ({
+    // Sepette ve kayıt sayfasında gösterilebilecek, herkese açık aktif kuponlar
+    const active = (await CouponService.getPublicCoupons()).map((c) => ({
       code: c.code,
       description: c.description,
       min_order_amount: c.min_order_amount,
       discount_type: c.discount_type,
       discount_value: c.discount_value,
+      audience: c.audience || 'all',
     }));
 
-    return NextResponse.json({
-      coupons: active,
-    });
+    return NextResponse.json({ coupons: active });
   } catch (error: any) {
     return NextResponse.json({ error: error?.message || 'Hata' }, { status: 500 });
   }

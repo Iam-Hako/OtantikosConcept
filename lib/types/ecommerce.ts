@@ -151,17 +151,29 @@ export interface OrderItem {
   image_url?: string;
 }
 
-export type DiscountType = 'fixed' | 'percentage';
+export type DiscountType = 'fixed' | 'percentage' | 'free_shipping';
+
+/** all: herkes · registered: sadece üyeler · first_order: üyenin ilk siparişi (kayıt kuponu) */
+export type CouponAudience = 'all' | 'registered' | 'first_order';
 
 export interface Coupon {
+  id?: string;
   code: string;
   description: string;
   discount_type: DiscountType;
   discount_value: number;
   min_order_amount: number;
   max_discount_amount?: number;
+  audience?: CouponAudience;
+  usage_limit?: number | null;
+  per_user_limit?: number | null;
+  used_count?: number;
+  starts_at?: string;
   is_active: boolean;
+  is_public?: boolean;
   expires_at?: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface Order {
@@ -188,6 +200,7 @@ export interface Order {
   payment_method: string;
   coupon_code?: string | null;
   discount_amount?: number;
+  payment_token?: string | null;
   created_at: string;
   updated_at?: string;
   items?: OrderItem[];
