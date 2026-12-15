@@ -32,7 +32,13 @@ export type MetaCustomData = {
 export function hasMarketingConsent(): boolean {
   if (typeof window === 'undefined') return false;
   try {
-    return localStorage.getItem(CONSENT_STORAGE_KEY) === 'accepted';
+    if (localStorage.getItem(CONSENT_STORAGE_KEY) === 'accepted') return true;
+  } catch {
+    // localStorage erişilemiyor olabilir (gizli mod / bölümlenmiş depolama)
+  }
+  // Onay sunucu çerezine de yansıtılır; localStorage okunamazsa çereze bak.
+  try {
+    return document.cookie.split('; ').some((c) => c === `${CONSENT_COOKIE}=accepted`);
   } catch {
     return false;
   }

@@ -105,7 +105,7 @@ export default function LanguageSelector({ variant = 'navbar', className = '' }:
         </button>
 
         {isOpen && (
-          <div className="absolute bottom-full left-0 mb-2 w-64 bg-white rounded-2xl shadow-xl border border-stone-200/90 py-2 z-50 animate-scale-in">
+          <div className="absolute bottom-full left-0 mb-2 w-64 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-stone-200/90 py-2 z-50 animate-scale-in">
             <div className="px-3.5 py-2 border-b border-stone-100 text-[11px] font-bold text-stone-400 uppercase tracking-wider flex items-center justify-between">
               <span>Dil Seçin / Select Language</span>
               <Globe className="w-3.5 h-3.5 text-stone-400" />

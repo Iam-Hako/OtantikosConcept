@@ -378,9 +378,9 @@ export default function Footer({ initialCategories = [] }: FooterProps) {
             </span>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center md:justify-end gap-3 sm:gap-4 w-full md:w-auto">
             <LanguageSelector variant="footer" />
-            <div className="relative h-7 w-52 sm:w-60">
+            <div className="relative h-7 w-52 sm:w-60 max-w-full">
               <Image
                 src="/images/iyzico/logo_band_white.svg"
                 alt="iyzico, Visa, MasterCard, Troy ile Güvenli Ödeme"

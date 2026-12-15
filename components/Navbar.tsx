@@ -104,27 +104,28 @@ export default function Navbar({ initialCategories = [] }: NavbarProps) {
       />
 
       {/* MAIN MINISO STYLE HEADER ROW */}
-      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-18 gap-3 sm:gap-6">
+      <div className="w-full max-w-[1840px] mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 sm:h-18 gap-2 sm:gap-6">
           
           {/* Mobile Menu Trigger & Logo */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 md:shrink-0">
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden p-2 text-stone-700 hover:text-[#e60012] focus:outline-none"
+              className="lg:hidden p-1.5 sm:p-2 -ml-1.5 sm:ml-0 shrink-0 text-stone-700 hover:text-[#e60012] focus:outline-none"
               aria-label="Menüyü Aç"
             >
               {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
 
             {/* Siyah Üstü Beyaz Otantikos Logo */}
-            <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 bg-black rounded-xl flex flex-col items-center justify-center text-white shadow-xs shrink-0 group-hover:scale-105 transition-transform">
-                <span className="text-[10px] sm:text-[11px] font-black tracking-tighter leading-none">OTAN</span>
-                <span className="text-[10px] sm:text-[11px] font-black tracking-tighter leading-none mt-0.5">TIKOS</span>
+            <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group min-w-0">
+              <div className="w-9 h-9 sm:w-11 sm:h-11 bg-black rounded-xl flex flex-col items-center justify-center text-white shadow-xs shrink-0 group-hover:scale-105 transition-transform">
+                <span className="text-[9px] sm:text-[11px] font-black tracking-tighter leading-none">OTAN</span>
+                <span className="text-[9px] sm:text-[11px] font-black tracking-tighter leading-none mt-0.5">TIKOS</span>
               </div>
-              <div className="flex flex-col">
-                <span className="font-sans font-black text-lg sm:text-xl text-stone-900 tracking-tight leading-none group-hover:text-black transition">
+              {/* Çok dar ekranlarda (<360px) yalnızca logo kutusu kalır */}
+              <div className="flex flex-col min-w-0 max-[359px]:hidden">
+                <span className="font-sans font-black text-base sm:text-xl text-stone-900 tracking-tight leading-none group-hover:text-black transition">
                   Otantikos
                 </span>
                 <span className="text-[9px] font-extrabold text-stone-900 tracking-widest uppercase mt-0.5">
@@ -153,15 +154,17 @@ export default function Navbar({ initialCategories = [] }: NavbarProps) {
           </div>
 
           {/* MINISO STYLE RIGHT ACTION ICONS */}
-          <div className="flex items-center gap-1.5 sm:gap-3">
+          <div className="flex items-center gap-0.5 sm:gap-1 lg:gap-3 shrink-0">
             
-            {/* Dil Seçici (Language Selector) */}
-            <LanguageSelector variant="navbar" className="shrink-0" />
+            {/* Dil Seçici: yalnızca tablet/masaüstü. Mobilde başlığı taşırıyordu; mobilde dil seçimi alt bilgide (footer). */}
+            <div className="hidden md:block shrink-0">
+              <LanguageSelector variant="navbar" />
+            </div>
 
             {/* Favorilerim */}
             <Link
               href="/favorilerim"
-              className="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 p-1 sm:px-2.5 sm:py-2 text-stone-700 hover:text-[#e60012] transition rounded-lg group"
+              className="flex flex-row items-center justify-center gap-1.5 w-10 h-10 lg:w-auto lg:h-auto lg:px-2.5 lg:py-2 text-stone-700 hover:text-[#e60012] transition rounded-lg group"
               aria-label={t('nav.favorites', 'Favorilerim')}
             >
               <div className="relative">
@@ -172,25 +175,26 @@ export default function Navbar({ initialCategories = [] }: NavbarProps) {
                   </span>
                 )}
               </div>
-              <span className="text-[10px] sm:text-xs font-semibold text-stone-600 sm:text-stone-700">{t('nav.favorites', 'Favorilerim')}</span>
+              <span className="hidden lg:inline text-xs font-semibold text-stone-700">{t('nav.favorites', 'Favorilerim')}</span>
             </Link>
 
             {/* Hesabım Dropdown */}
             <div className="relative" ref={userDropdownRef}>
               <button
                 onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
-                className="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 p-1 sm:px-2.5 sm:py-2 text-xs font-semibold text-stone-700 hover:text-[#e60012] transition rounded-lg group cursor-pointer"
+                aria-label={t('nav.account', 'Hesabım')}
+                className="flex flex-row items-center justify-center gap-1.5 w-10 h-10 lg:w-auto lg:h-auto lg:px-2.5 lg:py-2 text-xs font-semibold text-stone-700 hover:text-[#e60012] transition rounded-lg group cursor-pointer"
               >
                 <User className="w-5 h-5 sm:w-5 sm:h-5 stroke-[1.8] group-hover:scale-110 transition-transform" />
-                <span className="text-[10px] sm:text-xs font-semibold text-stone-600 sm:text-stone-700 max-w-[70px] sm:max-w-[90px] truncate">
+                <span className="hidden lg:inline text-xs font-semibold text-stone-700 max-w-[90px] truncate">
                   {user ? (user.full_name?.split(' ')[0] || user.email?.split('@')[0]) : t('nav.account', 'Hesabım')}
                 </span>
-                <ChevronDown className="w-3 h-3 text-stone-400 hidden sm:inline" />
+                <ChevronDown className="w-3 h-3 text-stone-400 hidden lg:inline" />
               </button>
 
               {/* Dropdown Menu */}
               {isUserDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-stone-100 py-2 z-50 animate-scale-in">
+                <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-xl border border-stone-100 py-2 z-50 animate-scale-in">
                   {user ? (
                     <>
                       <div className="px-4 py-2 border-b border-stone-100">
@@ -286,7 +290,7 @@ export default function Navbar({ initialCategories = [] }: NavbarProps) {
             {/* Sepetim */}
             <button
               onClick={openDrawer}
-              className="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 p-1 sm:px-2.5 sm:py-2 text-stone-700 hover:text-[#e60012] transition rounded-lg group cursor-pointer"
+              className="flex flex-row items-center justify-center gap-1.5 w-10 h-10 lg:w-auto lg:h-auto lg:px-2.5 lg:py-2 text-stone-700 hover:text-[#e60012] transition rounded-lg group cursor-pointer"
               aria-label={t('nav.cart', 'Sepetim')}
             >
               <div className="relative">
@@ -297,7 +301,7 @@ export default function Navbar({ initialCategories = [] }: NavbarProps) {
                   </span>
                 )}
               </div>
-              <span className="text-[10px] sm:text-xs font-semibold text-stone-600 sm:text-stone-700">{t('nav.cart', 'Sepetim')}</span>
+              <span className="hidden lg:inline text-xs font-semibold text-stone-700">{t('nav.cart', 'Sepetim')}</span>
             </button>
 
           </div>
@@ -452,109 +456,4 @@ export default function Navbar({ initialCategories = [] }: NavbarProps) {
               {/* Tüm ürünler + hızlı filtreler */}
               <div className="space-y-2">
                 <Link
-                  href="/kategori/tum-urunler"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center justify-between h-14 px-4 rounded-2xl bg-[#e60012] text-white shadow-sm active:scale-[0.98] transition-transform"
-                >
-                  <span className="font-bold text-base">{t('nav.all_products', 'Tüm Ürünler')}</span>
-                  <span className="text-2xl select-none">🎒</span>
-                </Link>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { label: t('nav.discounted', 'İndirimli'), emoji: '🏷️' },
-                    { label: t('nav.new_arrivals', 'Yeni'), emoji: '⭐' },
-                    { label: t('nav.popular', 'Popüler'), emoji: '✨' },
-                  ].map((chip) => (
-                    <Link
-                      key={chip.label}
-                      href="/kategori/tum-urunler"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex flex-col items-center justify-center gap-0.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200/80 text-[11px] font-bold text-stone-800 active:scale-[0.97] transition-transform"
-                    >
-                      <span className="text-lg leading-none select-none">{chip.emoji}</span>
-                      <span className="truncate max-w-full px-1">{chip.label}</span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-
-              {/* Kategoriler */}
-              {categories.length > 0 && (
-                <div>
-                  <div className="px-1 pb-2 text-[11px] font-bold text-stone-400 uppercase tracking-wider">
-                    {t('nav.categories', 'Kategoriler')}
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    {categories.map((cat) => (
-                      <Link
-                        key={cat.id}
-                        href={`/kategori/${cat.slug}`}
-                        onClick={() => setIsMobileMenuOpen(false)}
-                        className="flex items-center gap-2.5 min-h-[56px] p-2.5 rounded-2xl bg-white border border-stone-200 hover:border-[#e60012]/50 shadow-2xs active:scale-[0.98] transition"
-                      >
-                        <span className="w-10 h-10 shrink-0 rounded-xl bg-stone-100 flex items-center justify-center overflow-hidden">
-                          {cat.image_url ? (
-                            <img src={cat.image_url} alt="" className="w-full h-full object-cover" />
-                          ) : (
-                            <span className="text-xl select-none">{cat.icon || '🧸'}</span>
-                          )}
-                        </span>
-                        <span className="text-[13px] font-bold text-stone-900 leading-tight line-clamp-2">{cat.name}</span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Quick Store Links */}
-              <div className="pt-2 space-y-2">
-                <Link
-                  href="/toptan-satis"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center justify-between p-3 bg-stone-50 rounded-xl text-stone-800 text-xs font-bold hover:bg-stone-100 transition"
-                >
-                  <span className="flex items-center gap-2">
-                    <span>📦</span>
-                    <span>{t('nav.wholesale', 'Tahtakale Toptan Alışveriş')}</span>
-                  </span>
-                  <ChevronDown className="w-4 h-4 -rotate-90 text-stone-400" />
-                </Link>
-
-                <Link
-                  href="/siparis-takip"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center justify-between p-3 bg-stone-50 rounded-xl text-stone-800 text-xs font-bold hover:bg-stone-100 transition"
-                >
-                  <span className="flex items-center gap-2">
-                    <span>🚚</span>
-                    <span>{t('nav.order_tracking', 'Sipariş ve Kargo Takibi')}</span>
-                  </span>
-                  <ChevronDown className="w-4 h-4 -rotate-90 text-stone-400" />
-                </Link>
-
-                <a
-                  href="https://wa.me/905374676590"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between p-3 bg-emerald-50 text-emerald-800 rounded-xl text-xs font-bold hover:bg-emerald-100 transition"
-                >
-                  <span className="flex items-center gap-2">
-                    <span>💬</span>
-                    <span>{t('nav.live_chat', 'WhatsApp Canlı Destek')}</span>
-                  </span>
-                  <ChevronDown className="w-4 h-4 -rotate-90 text-emerald-600" />
-                </a>
-              </div>
-
-              {/* Dil seçimi: en altta, sade */}
-              <div className="pt-4 border-t border-stone-100">
-                <LanguageSelector variant="mobile" />
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-    </header>
-  );
-}
+                  href="

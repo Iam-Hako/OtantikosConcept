@@ -217,7 +217,16 @@ export async function sendMetaEvents(events: MetaServerEvent[]): Promise<MetaSen
       });
       const json: any = await res.json().catch(() => ({}));
       result = res.ok
-        ? { status: 'sent', httpStatus: res.status, fbtraceId: json?.fbtrace_id }
+        ? {
+            status: 'sent',
+            httpStatus: res.status,
+            fbtraceId: json?.fbtrace_id,
+            // Meta'nın kabul ettiği olay sayısı + uyarı mesajları (teşhis için)
+            error:
+              Number(json?.events_received) === events.length && !(json?.messages || []).length
+                ? undefined
+                : `events_received=${json?.events_received ?? '?'} ${JSON.stringify(json?.messages || [])}`.slice(0, 500),
+          }
         : {
             status: 'failed',
             httpStatus: res.status,

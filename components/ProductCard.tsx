@@ -198,7 +198,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
         </div>
 
         {/* Miniso Price Row */}
-        <div className="pt-2 border-t border-stone-100 flex items-end justify-between gap-1">
+        <div className="pt-2 border-t border-stone-100 flex flex-wrap items-end justify-between gap-1">
           <div className="flex items-center gap-1.5 flex-wrap">
             {/* Red Discount % Box */}
             <span className="bg-[#e53935] text-white text-[10px] font-black px-1.5 py-0.5 rounded-xs leading-none">
