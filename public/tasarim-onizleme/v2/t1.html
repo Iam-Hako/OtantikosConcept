@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Otantikos · Tasarım 1 · Sade Beyaz</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}a{color:inherit;text-decoration:none}img{display:block;max-width:100%}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body{overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1440px;margin:0 auto;padding:0 32px}
+.adm{display:none}
+body.show-adm .adm{display:inline-flex;align-items:center;gap:5px;position:absolute;z-index:40;background:#111;color:#ffd54a;font:600 11px/1 system-ui;padding:6px 9px;border-radius:6px;border:1px dashed #ffd54a;white-space:nowrap}
+body.show-adm .adm svg{width:12px;height:12px}
+body.show-adm .adm-box{outline:2px dashed #f5b800;outline-offset:3px}
+.rel{position:relative}
+.logo{display:flex;align-items:center;gap:10px}
+.logo .sq{width:44px;height:44px;background:#000;color:#fff;border-radius:var(--logo-r,11px);display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 11px/1 var(--font);letter-spacing:-.04em}
+.logo .sq span+span{margin-top:2px}
+.logo .wm b{display:block;font:800 21px/1 var(--font);letter-spacing:-.03em}
+.logo .wm small{display:block;font:800 9px/1 var(--font);letter-spacing:.24em;margin-top:4px}
+.toggle-adm{position:fixed;left:16px;bottom:16px;z-index:300;background:#111;color:#fff;font:600 12px system-ui;padding:9px 13px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+:root{--font:'Plus Jakarta Sans',system-ui,sans-serif;--bg:#fff;--ink:#141414;--muted:#7a7a7a;--line:#ececec;--line-2:#e0e0e0;--card:#fff;--hover:#f5f5f5;
+--accent:#e60012;--ok:#1f8a4c;--hdr-bg:#fff;--nav-bg:#fff;--nav-ink:#333;--nav-hover:#f5f5f5;--search-bg:#f5f5f5;--search-line:#f0f0f0;
+--r-search:10px;--r-btn:8px;--r-hero:18px;--r-hero-m:14px;--r-panel:16px;--r-card:12px;--r-img:0;--r-icon:10px;--r-disc:50%;--r-add:7px;
+--gap:44px;--panel-bg:transparent;--panel-border:0;--panel-pad:0;--panel-pad-m:0;--pico-bg:#f3f3f3;--pico-ink:#141414;--more-ink:#141414;
+--h2-font:800 24px/1.1 var(--font);--hero-font:800 54px/1 var(--font);--hero-shade:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.08) 55%,transparent);
+--badge-bg:#e60012;--badge-ink:#fff;--btn-bg:#141414;--btn-ink:#fff;--btn-hover:#e60012;
+--disc-bg:#f6f6f6;--disc-border:1px solid #ececec;--pgap:18px;--card-border:1px solid #efefef;--card-hover:0 10px 30px -12px rgba(0,0,0,.18);--img-bg:#f6f6f6;--pbody-pad:4px 12px 12px;--brand-ink:#141414;
+--trust-bg:#fafafa;--trust-border:1px solid #f0f0f0;--ti-bg:#141414;--ti-ink:#fff;
+--her-bg:#f7f7f7;--her-ink:#141414;--her-border:0;--hbadge-bg:#fff;--hbadge-ink:#e60012;--her-font:800 38px/1.1 var(--font);
+--ftr-bg:#fff;--ftr-ink:#141414;--ftr-muted:#6f6f6f;--ftr-line:#ededed;--ftr-head:#141414;--bi-bg:#f3f3f3;--bi-ink:#141414;--pop-bg:#141414;--pop-ink:#fff;--bnav-bg:#fff}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+.only-m{display:none}
+/* header */
+.hdr{background:var(--hdr-bg);position:sticky;top:0;z-index:50;border-bottom:1px solid var(--line)}
+.hdr-row{height:74px;display:flex;align-items:center;gap:28px}
+.hdr-left{display:flex;align-items:center;gap:8px}
+.search{flex:1;max-width:680px;margin:0 auto;height:44px;display:flex;align-items:center;gap:10px;padding:0 14px 0 16px;background:var(--search-bg);border:1px solid var(--search-line);border-radius:var(--r-search);color:var(--muted);font-size:14px;transition:border-color .2s}
+.search:hover{border-color:var(--ink)}
+.search span{flex:1;text-align:left}
+.search kbd{font:500 11px var(--font);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:3px 7px;color:var(--muted)}
+.acts{display:flex;align-items:center;gap:6px}
+.lang{height:38px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-btn);font-weight:600;font-size:13px;margin-right:6px}
+.lang .car{color:var(--muted);font-size:10px}
+.act{position:relative;display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-radius:var(--r-btn);font-weight:600;font-size:13.5px;transition:background .2s}
+.act:hover{background:var(--hover)}
+.act .badge{position:absolute;top:3px;left:23px;min-width:17px;height:17px;border-radius:9px;background:var(--accent);color:#fff;font:700 10px/17px var(--font);text-align:center;font-style:normal;padding:0 4px}
+.ib{width:40px;height:40px;display:grid;place-items:center;border-radius:10px}
+.catbar{border-top:1px solid var(--line);background:var(--nav-bg)}
+.catbar-row{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;height:46px;align-items:center}
+.catbar-row::-webkit-scrollbar{display:none}
+.catbar a{display:flex;align-items:center;gap:7px;white-space:nowrap;padding:7px 12px;border-radius:var(--r-btn);font-size:13px;font-weight:500;color:var(--nav-ink);transition:.2s}
+.catbar a em{font-style:normal;font-size:13px}
+.catbar a:hover{background:var(--nav-hover)}
+.catbar a.b{font-weight:700}
+.catbar a.red{color:var(--accent);font-weight:700}
+/* sections */
+main{padding-bottom:20px}
+.sec{margin-top:var(--gap)}
+.hero-sec{margin-top:calc(var(--gap) * .8)}
+.hero{border-radius:var(--r-hero);overflow:hidden;aspect-ratio:16/6.2;min-height:380px;background:#eee}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .7s;pointer-events:none}
+.slide.on{opacity:1;pointer-events:auto}
+.slide img{width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;inset:0;background:var(--hero-shade)}
+.cap{position:absolute;left:56px;bottom:56px;max-width:560px;color:#fff;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.sbadge{font-size:11.5px;font-weight:800;letter-spacing:.1em;padding:6px 11px;border-radius:var(--r-btn);background:var(--badge-bg);color:var(--badge-ink)}
+.cap h3{font:var(--hero-font);letter-spacing:-.025em;line-height:1.02;text-shadow:0 2px 24px rgba(0,0,0,.25)}
+.cap p{font-size:17px;opacity:.92}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;color:#111;box-shadow:0 4px 16px rgba(0,0,0,.12);z-index:5;transition:transform .2s}
+.arrow:hover{transform:translateY(-50%) scale(1.06)}
+.prev{left:18px}.next{right:18px}
+.dots{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:5}
+.dots i{width:8px;height:8px;border-radius:9px;background:rgba(255,255,255,.55);transition:width .3s}
+.dots i.on{width:28px;background:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:var(--r-btn);font-weight:700;font-size:14.5px;transition:.2s;white-space:nowrap}
+.btn svg{width:17px;height:17px}
+.btn.sm{height:38px;padding:0 15px;font-size:13px}
+.btn.pri{background:var(--btn-bg);color:var(--btn-ink)}
+.btn.pri:hover{background:var(--btn-hover)}
+.btn.sec2{background:var(--card);color:var(--ink);border:1px solid var(--line-2)}
+.btn.sec2:hover{border-color:var(--ink)}
+/* panels */
+.panel{background:var(--panel-bg);border:var(--panel-border);border-radius:var(--r-panel);padding:var(--panel-pad)}
+.phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:16px}
+.ptitle{display:flex;align-items:center;gap:12px}
+.pico{width:38px;height:38px;border-radius:var(--r-icon);display:grid;place-items:center;background:var(--pico-bg);color:var(--pico-ink)}
+.pico svg{width:19px;height:19px}
+.ptitle h2{font:var(--h2-font);letter-spacing:-.02em}
+.ptitle p{color:var(--muted);font-size:12.5px;margin-top:2px}
+.more{display:flex;align-items:center;gap:4px;font-weight:700;font-size:13.5px;color:var(--more-ink)}
+.more svg{width:16px;height:16px;transition:transform .2s}
+.more:hover svg{transform:translateX(3px)}
+.cats{display:flex;gap:26px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;padding:4px 2px}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;width:118px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.disc{width:112px;height:112px;border-radius:var(--r-disc);overflow:hidden;background:var(--disc-bg);border:var(--disc-border);display:grid;place-items:center;transition:transform .3s, border-color .3s}
+.disc img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.disc em{font-style:normal;font-size:38px}
+.cat:hover .disc{transform:translateY(-3px);border-color:var(--ink)}
+.cat:hover .disc img{transform:scale(1.07)}
+.cn{font-size:12.5px;font-weight:600;line-height:1.25}
+.carr{position:absolute;top:44px;width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line-2);display:grid;place-items:center;z-index:3;box-shadow:0 3px 10px rgba(0,0,0,.06)}
+.carr.l{left:-14px}.carr.r{right:-14px}
+.carr svg{width:17px;height:17px}
+/* product grid */
+.pgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--pgap)}
+.pc{background:var(--card);border:var(--card-border);border-radius:var(--r-card);overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .25s, transform .25s}
+.pc:hover{box-shadow:var(--card-hover)}
+.pimg{position:relative;aspect-ratio:1;background:var(--img-bg);overflow:hidden;border-radius:var(--r-img)}
+.pimg img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.pc:hover .pimg img{transform:scale(1.04)}
+.pc.out .pimg img{opacity:.55}
+.fav{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;color:#666;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.fav svg{width:16px;height:16px}
+.fav.on{color:var(--accent)}.fav.on svg{fill:currentColor}
+.strip{position:absolute;font-weight:800;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:#fff}
+.add{width:100%;height:36px;border-radius:var(--r-add);font-weight:700;font-size:12.5px;transition:.2s}
+.add:disabled{cursor:not-allowed}
+.pbody{padding:var(--pbody-pad);display:flex;flex-direction:column;gap:10px;flex:1;justify-content:space-between}
+.pb1{display:flex;flex-direction:column;gap:4px}
+.brand{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-ink)}
+.pname{font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:33px}
+.rate{display:flex;align-items:center;gap:3px;font-size:11px}
+.rate svg{width:12px;height:12px;fill:#f5a623;stroke:#f5a623}
+.rate i{font-style:normal;color:var(--muted);font-size:10.5px}
+.prow{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;flex-wrap:wrap;padding-top:9px;border-top:1px solid var(--line)}
+.pr{display:flex;align-items:center;gap:6px}
+.disc-b{background:var(--accent);color:#fff;font-weight:800;font-size:10.5px;padding:3px 5px;border-radius:4px;line-height:1}
+.pp{display:flex;flex-direction:column;line-height:1.1}
+.pp s{font-size:10.5px;color:var(--muted)}
+.pp b{font-size:15.5px;font-weight:800;letter-spacing:-.01em}
+.net{border:1px solid var(--accent);color:var(--accent);border-radius:4px;padding:3px 5px;text-align:right;line-height:1}
+.net b{display:block;font-size:8.5px;font-weight:800}
+.net i{display:block;font-size:7px;font-style:normal;opacity:.8;margin-top:2px}
+/* trust */
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tc{display:flex;gap:14px;align-items:flex-start;padding:20px;background:var(--trust-bg);border:var(--trust-border);border-radius:var(--r-panel)}
+.ti{width:42px;height:42px;border-radius:var(--r-icon);display:grid;place-items:center;background:var(--ti-bg);color:var(--ti-ink);flex:none}
+.tc h4{font-size:13.5px;font-weight:800}
+.tc p{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+/* heritage */
+.heritage{position:relative;overflow:hidden;border-radius:var(--r-panel);background:var(--her-bg);color:var(--her-ink);padding:56px;display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:center;border:var(--her-border)}
+.hbadge{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:var(--hbadge-bg);color:var(--hbadge-ink);font-weight:800;font-size:12px}
+.hbadge svg{width:15px;height:15px}
+.heritage h2{font:var(--her-font);letter-spacing:-.025em;line-height:1.08;margin:18px 0 14px;max-width:640px}
+.heritage p{font-size:15px;line-height:1.6;opacity:.8;max-width:620px}
+.hbtns{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+.her-art{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.her-art img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-card)}
+/* footer */
+.ftr{margin-top:calc(var(--gap) * 1.4);background:var(--ftr-bg);color:var(--ftr-ink);border-top:1px solid var(--line)}
+.badges{display:grid;grid-template-columns:repeat(6,1fr);gap:22px;padding-top:44px;padding-bottom:40px;border-bottom:1px solid var(--ftr-line);text-align:center}
+.badges div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.bi{width:46px;height:46px;border-radius:var(--r-icon);display:grid;place-items:center;background:var(--bi-bg);color:var(--bi-ink);margin-bottom:6px}
+.badges b{font-size:13px}
+.badges p{font-size:11.5px;color:var(--ftr-muted);line-height:1.45;max-width:190px}
+.fcols{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.15fr .95fr 1.4fr;gap:28px;padding-top:44px;padding-bottom:36px}
+.ftr h5{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px;color:var(--ftr-head)}
+.ftr li{list-style:none;font-size:13px;margin:9px 0;color:var(--ftr-muted);cursor:pointer}
+.ftr li:hover{color:var(--ftr-ink)}
+.ftr li.hl{color:var(--accent);font-weight:700}
+.contact li{display:flex;gap:8px;align-items:flex-start}
+.contact li b{color:var(--ftr-ink);font-size:13px}
+.contact svg{width:16px;height:16px;margin-top:1px;color:var(--accent)}
+.muted{color:var(--ftr-muted);font-size:12px}.tiny{font-size:11px;margin-top:8px}
+.soc{display:flex;gap:8px}
+.soc a{width:36px;height:36px;border-radius:var(--r-icon);display:grid;place-items:center;border:1px solid var(--ftr-line);font-weight:700;font-size:11px}
+.fbottom{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:20px;padding-bottom:22px;border-top:1px solid var(--ftr-line);font-size:12.5px}
+.secure{display:flex;align-items:center;gap:8px;color:var(--ftr-muted)}
+.secure svg{width:15px;height:15px;color:var(--ok)}
+.lang2{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--ftr-line);border-radius:var(--r-btn);font-weight:600;font-size:13px}
+.lang2 svg{width:16px;height:16px}
+.pays{display:flex;gap:8px}
+.pays span{font-size:10.5px;font-weight:800;padding:6px 9px;border:1px solid var(--ftr-line);border-radius:6px;color:var(--ftr-muted)}
+.fart img{width:100%;height:150px;object-fit:cover;object-position:center;display:block;opacity:var(--fart-op,1)}
+/* popups */
+.cookie{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(92vw,880px);display:flex;gap:18px;align-items:center;background:var(--pop-bg);color:var(--pop-ink);padding:14px 16px 14px 20px;border-radius:var(--r-panel);box-shadow:0 12px 40px rgba(0,0,0,.18);z-index:80;font-size:12.5px;border:1px solid var(--line)}
+.cookie p{flex:1}
+.notif{position:fixed;right:24px;bottom:96px;width:350px;display:flex;gap:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-panel);box-shadow:0 16px 50px rgba(0,0,0,.16);padding:18px;z-index:81}
+.notif .x{position:absolute;top:10px;right:12px;color:var(--muted);font-size:13px}
+.nico{width:38px;height:38px;border-radius:var(--r-icon);display:grid;place-items:center;background:var(--pico-bg);color:var(--pico-ink);flex:none}
+.nt{font-size:10.5px;letter-spacing:.1em;color:var(--accent)}
+.notif h4{font-size:14px;margin:3px 0 4px}
+.notif p{font-size:12px;color:var(--muted)}
+.nb{display:flex;gap:8px;margin-top:12px}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--bnav-bg);border-top:1px solid var(--line);display:none;grid-template-columns:repeat(5,1fr);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.bnav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--muted);padding:4px 0}
+.bnav a svg{width:22px;height:22px}
+.bnav a.on{color:var(--ink)}
+/* responsive */
+@media (max-width:1280px){.pgrid{grid-template-columns:repeat(5,1fr)}.fcols{grid-template-columns:repeat(3,1fr)}.badges{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:1024px){.pgrid{grid-template-columns:repeat(4,1fr)}.trust{grid-template-columns:1fr 1fr}.heritage{grid-template-columns:1fr}.her-art{display:none}.lbl{display:none}}
+@media (max-width:760px){
+ .wrap{padding:0 12px}
+ .only-m{display:block}.hide-m,.lbl{display:none}.bnav{display:grid}
+ body{padding-bottom:68px}
+ .hdr-row{height:58px;gap:6px;justify-content:space-between}
+ .hdr-row>.search{display:none}
+ .logo .sq{width:36px;height:36px;font-size:9px}.logo .wm b{font-size:17px}.logo .wm small{font-size:8px}
+ .act{padding:0 8px}.hide-s{display:none}
+ .msearch{padding-bottom:10px}
+ .search.m{display:flex;max-width:none;width:100%;height:40px;font-size:13px}.sec{margin-top:22px}.hero-sec{margin-top:12px}.ftr{margin-top:36px}
+ .catbar-row{height:42px}.catbar a{font-size:12.5px;padding:6px 10px}
+ .hero{aspect-ratio:4/5;min-height:0;border-radius:var(--r-hero-m)}
+ .cap{left:20px;right:20px;bottom:42px;gap:10px}
+ .cap h3{font-size:30px}.cap p{font-size:14px}
+ .arrow{width:36px;height:36px}.prev{left:10px}.next{right:10px}
+ .panel{padding:var(--panel-pad-m)}
+ .ptitle h2{font-size:17px}.ptitle p{display:none}.more{font-size:12px;white-space:nowrap}
+ .cats{gap:14px}.cat{width:84px}.disc{width:80px;height:80px}.disc em{font-size:28px}.cn{font-size:11.5px}.carr{display:none}
+ .pgrid{grid-template-columns:1fr 1fr;gap:10px}
+ .pb .pname{font-size:12px}
+ .trust{grid-template-columns:1fr;gap:10px}.tc{padding:16px}
+ .heritage{padding:28px 20px}.heritage h2{font-size:24px}.heritage p{font-size:13.5px}
+ .hbtns .btn{width:100%}
+ .badges{grid-template-columns:1fr 1fr;gap:18px 12px;padding-top:32px}
+ .fcols{grid-template-columns:1fr;gap:24px}
+ .fbottom{flex-direction:column;align-items:flex-start}
+ .fart img{height:90px}
+ .cookie{bottom:78px;flex-direction:column;align-items:stretch;gap:10px}
+ .notif{left:12px;right:12px;width:auto;bottom:200px}
+ .toggle-adm{bottom:80px;left:auto;right:12px}
+}
+
+.catbar{border-bottom:0}
+.strip{left:8px;bottom:8px;padding:5px 8px;border-radius:6px;font-size:9.5px}
+.s-vid{background:#5b3bc4}.s-out{background:#141414}.s-hot{background:#e64a19}.s-store{background:#8d5a2b}.s-low{background:#e53935}.s-fast{background:#2e7d32}
+.padd{padding:10px 12px 6px}
+.add{border:1.5px solid #141414;background:#fff}
+.add:hover{background:#141414;color:#fff}
+.add.done{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+.add:disabled{border-color:#e0e0e0;color:#aaa;background:#f6f6f6}
+.phead{padding-bottom:16px;border-bottom:1px solid var(--line)}
+.cookie .btn.pri{background:#fff;color:#141414}
+.cookie a{color:#fff}
+
+</style></head>
+<body>
+<header class="hdr"><div class="wrap hdr-row">
+ <div class="hdr-left"><button class="ib only-m" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="logo" href="#"><span class="sq"><span>OTAN</span><span>TIKOS</span></span><span class="wm"><b>Otantikos</b><small>CONCEPT</small></span></a></div>
+ <button class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Ara...</span><kbd>Ctrl K</kbd></button>
+ <div class="acts">
+  <button class="lang hide-m">🇹🇷 TR <span class="car">▾</span></button>
+  <a class="act" href="#"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5c-2.2 4.6-9.2 9-9.2 9z"/></svg><span class="lbl">Favorilerim</span></a>
+  <a class="act hide-s" href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="lbl">Hesabım</span></a>
+  <a class="act" href="#"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="lbl">Sepetim</span><i class="badge" id="cartCount">0</i></a>
+ </div>
+</div>
+<div class="wrap msearch only-m"><button class="search m"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Ürün, kategori veya marka ara...</span></button></div>
+<nav class="catbar"><div class="wrap catbar-row" id="catbar"></div></nav>
+</header>
+
+<main>
+<section class="wrap sec hero-sec"><div class="hero adm-box rel" id="hero">
+ <span class="adm" style="top:12px;left:12px"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg> Admin › Bannerlar: görsel, rozet, başlık, alt yazı, buton</span>
+ <div class="slides" id="slides"></div>
+ <button class="arrow prev" id="prev" aria-label="Önceki"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button class="arrow next" id="next" aria-label="Sonraki"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+ <div class="dots" id="dots"></div>
+</div></section>
+
+<section class="wrap sec"><div class="panel rel adm-box">
+ <span class="adm" style="top:-12px;right:12px"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg> Admin › Kategoriler: ad, ikon, görsel, sıra</span>
+ <div class="phead"><div class="ptitle"><span class="pico"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg></span><div><h2>Kategorileri Keşfet</h2><p>Renkli ve sevimli koleksiyonlarımızı keşfe çıkın</p></div></div><a class="more" href="#">Tüm Kategoriler <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a></div>
+ <div class="rel"><button class="carr l" id="cl"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><div class="cats" id="cats"></div><button class="carr r" id="cr"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+</div></section>
+
+<section class="wrap sec"><div class="panel rel adm-box">
+ <span class="adm" style="top:-12px;right:12px"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg> Admin › Ürünler: “Öne çıkan”, stok, video, fiyat</span>
+ <div class="phead"><div class="ptitle"><span class="pico"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><div><h2>Öne Çıkan Ürünler</h2><p>Tahtakale Eminönü vitrinimizden seçkin modeller</p></div></div><a class="more" href="#">Tümünü Gör <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a></div>
+ <div class="pgrid" id="pgrid"></div>
+</div></section>
+
+<section class="wrap sec"><div class="trust">
+ <div class="tc"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><div><h4>Hızlı Sevkiyat & DHL</h4><p>Siparişleriniz güvenli ve korumalı paketleme ile 1-3 iş gününde kargoya verilir.</p></div></div>
+ <div class="tc"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 9 5.5 4h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/></svg></span><div><h4>Mağazadan Elden Teslim</h4><p>Tahtakale Eminönü fiziki şubemizden kargo bedelsiz elden teslim alabilirsiniz.</p></div></div>
+ <div class="tc"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span><div><h4>Net & Şeffaf Fiyat</h4><p>Yanıltıcı sahte indirimler yok; perakende ve toptanda doğrudan net liste fiyatları.</p></div></div>
+ <div class="tc"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span><div><h4>WhatsApp Canlı Destek</h4><p>Toptan alımlar ve özel siparişleriniz için WhatsApp hattımızdan doğrudan iletişim.</p></div></div>
+</div></section>
+
+<section class="wrap sec"><div class="heritage">
+ <div class="her-in">
+  <span class="hbadge"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="m9 13-1.5 8L12 19l4.5 2L15 13"/></svg> Eminönü Tahtakale Ticaret Geleneği</span>
+  <h2>Toptan ve Perakendede Şeffaf ve Dürüst Fiyat Politikası</h2>
+  <p>Tahtakale'nin tarihi ticaret sokaklarında; yapay indirim oyunları yerine doğrudan net ve adil fiyatlandırma sunuyoruz. İster DHL Kargo ile kapınıza gelsin, ister Eminönü şubemizden teslim alın.</p>
+  <div class="hbtns"><a class="btn pri" href="#"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg> Tahtakale Toptan Teklif Al</a><a class="btn sec2" href="#">Kurumsal Hikayemiz</a></div>
+ </div>
+ <div class="her-art" id="herArt"></div>
+</div></section>
+</main>
+
+<footer class="ftr">
+ <div class="wrap badges">
+  <div><span class="bi"><svg viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><b>Aynı Gün Hızlı Kargo</b><p>Hafta içi 15:00'e kadar verilen siparişler aynı gün kargoda.</p></div>
+  <div><span class="bi"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="m9 13-1.5 8L12 19l4.5 2L15 13"/></svg></span><b>Memnuniyet Garantisi</b><p>İade ve değişim süreçlerinde koşulsuz müşteri memnuniyeti.</p></div>
+  <div><span class="bi"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Orijinal Ürün Garantisi</b><p>Satılan tüm ürünler %100 orijinal ve kalite garantilidir.</p></div>
+  <div><span class="bi"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg></span><b>Kolay İade</b><p>Satın aldığınız ürünü 14 gün içinde kolayca iade edebilirsiniz.</p></div>
+  <div><span class="bi"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg></span><b>Güvenli Alışveriş</b><p>256 Bit SSL ve iyzico altyapısı ile güvenli ödeme yapın.</p></div>
+  <div><span class="bi"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3z"/></svg></span><b>Kesintisiz İletişim</b><p>Destek ekibimize WhatsApp ve çağrı merkezi üzerinden ulaşın.</p></div>
+ </div>
+ <div class="wrap fcols">
+  <div class="fbrand"><a class="logo" href="#"><span class="sq"><span>OTAN</span><span>TIKOS</span></span><span class="wm"><b>Otantikos</b><small>CONCEPT</small></span></a>
+   <h5 style="margin-top:22px">Bizi Takip Edin</h5><div class="soc"><a href="#">IG</a><a href="#">FB</a><a href="#">YT</a></div><p class="muted" style="margin-top:14px">Otantikos 2026 | Concept Store</p></div>
+  <div><h5>Kurumsal</h5><ul><li>Hakkımızda & Hikayemiz</li><li class="hl">Tahtakale Toptan Satış</li><li>Eminönü Mağazamız</li><li>Marka Felsefemiz</li><li>İletişim & Konum</li></ul></div>
+  <div><h5>Yardım</h5><ul><li>Müşteri Hizmetleri</li><li>Sipariş & Kargo Takibi</li><li>İade ve Değişim Rehberi</li><li>Giriş Yap / Kayıt Ol</li><li>Alışveriş Sepetim</li></ul></div>
+  <div><h5>Alışveriş & Yasal</h5><ul><li>İptal ve İade Koşulları</li><li>Mesafeli Satış Sözleşmesi</li><li>Ön Bilgilendirme Formu</li><li>Gizlilik ve Güvenlik</li><li>Kişisel Verilerin Korunması (KVKK)</li><li>Çerez Politikası</li></ul></div>
+  <div><h5>Kategoriler</h5><ul id="fcats"><li>Tüm Koleksiyon</li></ul></div>
+  <div><h5>İletişim Bilgileri</h5><ul class="contact"><li><b>Otantikos Hediyelik Eşya Oyuncak Tic. Ltd. Şti.</b></li><li><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg> 0537 467 65 90</li><li><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> info@otantikosconcept.com</li><li><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg> Süleymaniye Mah. Uzunçarşı Cad. Tamburacı ve Görenli Han No: 187 / 2G Fatih / İSTANBUL</li></ul><p class="muted tiny">Hocapaşa V.D. | VKN: 6491340351 | MERSİS: 0649134035100001</p></div>
+ </div>
+ <div class="wrap fbottom">
+  <div class="secure"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> 256-Bit SSL Güvenli Alışveriş <span>•</span> <svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg> 3D Secure ile Korunan Ödeme</div>
+  <button class="lang2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg> 🇹🇷 Türkçe <span class="muted">(TR)</span> ▾</button>
+  <div class="pays"><span>iyzico ile Öde</span><span>Mastercard</span><span>VISA</span><span>AMEX</span><span>troy</span></div>
+ </div>
+ <div class="fart"><img src="https://www.otantikosconcept.com/images/footer_otantikos_characters_v2.png?v=20260909_2" alt=""></div>
+</footer>
+
+<nav class="bnav only-m">
+ <a class="on" href="#"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg><span>Ana Sayfa</span></a><a href="#"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Kategoriler</span></a><a href="#"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Ara</span></a><a href="#"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5c-2.2 4.6-9.2 9-9.2 9z"/></svg><span>Favoriler</span></a><a href="#"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Sepetim</span></a>
+</nav>
+
+<div class="notif" id="notif"><button class="x" onclick="notif.remove()">✕</button><span class="nico"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg></span><div><b class="nt">FIRSAT BİLDİRİMLERİ</b><h4>İndirimleri ve Yenilikleri Kaçırmayın!</h4><p>Sürpriz kuponlar, sınırlı stok viral squishy modelleri ve kargo bildirimleri doğrudan ekranınıza gelsin.</p><div class="nb"><button class="btn pri sm" onclick="notif.remove()"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg> Bildirimleri Aç</button><button class="btn sec2 sm" onclick="notif.remove()">Daha Sonra</button></div></div></div>
+<div class="cookie" id="cookie"><p>Size daha iyi bir alışveriş deneyimi sunmak, güvenliği sağlamak ve site trafiğini analiz etmek için çerezleri (cookies) kullanıyoruz. Detaylı bilgi için <a href="#"><u>Çerez Politikası</u></a>.</p><button class="btn pri sm" onclick="cookie.remove()">Kabul Et</button></div>
+<button class="toggle-adm" onclick="document.body.classList.toggle('show-adm')">⚙ Admin alanlarını göster</button>
+
+<script>
+const D={"banners":[{"badge":"YENİ SEZON","title":"Yeni dönemde tarzını yansıt!","sub":"Hepsi Otantikosda!","btn":"Hemen Keşfet","img":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1794044286287-img-1640.jpeg?width=1600&quality=75","mimg":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1794044302595-img-1640.jpeg?width=800&quality=75"},{"badge":"YENİ SEZON","title":"✨SQUISY SOCIETY✨","sub":"","btn":"Hemen Keşfet","img":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1792866768803-img-7519.jpeg?width=1600&quality=75","mimg":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1792688266929-img-7519.jpeg?width=800&quality=75"}],"cats":[{"n":"Crispy Squishy","s":"crispy-squishy","ic":"⚡","img":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1790865449229-ba3d89d6-da1b-4559-9553-4acad79e381a.png?width=300&quality=75"},{"n":"İçi Çıtırtılı Squishy ✨","s":"i-i-t-rt-l-squishy","ic":"✨","img":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1794250761253-0bb521d3-0124-4cdf-ace6-3660055fdee3.png?width=300&quality=75"},{"n":"Jumbo Squishy","s":"mega-boy-squishy","ic":"⭐","img":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1797340576589-img-1600.jpeg?width=300&quality=75"},{"n":"Oyunlar💭","s":"kutu-oyunları","ic":"📚","img":"https://www.otantikosconcept.com/images/katalog/p59-01.webp?v=2"},{"n":"Squishy","s":"squishy","ic":"⭐","img":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1796814018884-b7265844-2c24-44fa-b7f2-8065a6c53dbe.png?width=300&quality=75"},{"n":"NeeDoh🫶🏻🧊✨","s":"needoh","ic":"🎁","img":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1793561073891-9f055717-e56a-443b-9a04-2547d9b5ab83.png?width=300&quality=75"},{"n":"Kırtasiye & Aksesuar","s":"kirtasiye-aksesuar","ic":"","img":"https://www.otantikosconcept.com/images/katalog/p71-01.webp?v=2"},{"n":"Aksesuar 🎀✨","s":"aksesuar","ic":"🎁","img":null},{"n":"Vazelin Squishy✨","s":"vazelin-squishy","ic":"🧁","img":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1797115291291-cf5e1121-f776-4b03-85e5-7063fda1592d.png?width=300&quality=75"}],"prods":[{"n":"Jumbo Crunch Peanuts 🥜✨","p":1500,"st":20,"pub":1,"vid":1,"feat":1,"c":"Jumbo Squishy","img":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1797340576589-img-1600.jpeg?width=520&quality=75","rc":6},{"n":"Vazelin Elma Squishy 🍎","p":850,"st":10,"pub":1,"vid":1,"feat":1,"c":"Vazelin Squishy✨","img":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1797115291291-cf5e1121-f776-4b03-85e5-7063fda1592d.png?width=520&quality=75","rc":2},{"n":"Coconut Oil Squishy🥥","p":850,"st":20,"pub":1,"vid":1,"feat":1,"c":"Vazelin Squishy✨","img":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1797115092525-img-1438.jpeg?width=520&quality=75","rc":8},{"n":"Renk Değiştiren Çilek","p":1500,"st":100,"pub":1,"vid":1,"feat":1,"c":"Jumbo Squishy","img":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1796913782748-img-1166.jpeg?width=520&quality=75","rc":5},{"n":"Soft Little Calf 🐮🌟","p":1200,"st":10,"pub":1,"vid":0,"feat":1,"c":"Jumbo Squishy","img":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1796824650194-img-1132.jpeg?width=520&quality=75","rc":9},{"n":"Vazelin Ananas Squishy 🍍🌟","p":750,"st":0,"pub":1,"vid":1,"feat":1,"c":"Squishy","img":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1796814018884-b7265844-2c24-44fa-b7f2-8065a6c53dbe.png?width=520&quality=75","rc":4},{"n":"Brain Squishy🧠🌟","p":1000,"st":30,"pub":1,"vid":1,"feat":1,"c":"Jumbo Squishy","img":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1796769815852-img-0963.jpeg?width=520&quality=75","rc":2},{"n":"Gold Vazelin Squishy","p":850,"st":20,"pub":1,"vid":1,"feat":1,"c":"Vazelin Squishy✨","img":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1796769235583-66a7ecfc-0853-4df5-8614-2f32100d2b22.png?width=520&quality=75","rc":2},{"n":"Jumbo Civciv Squishy🐣","p":1200,"st":10,"pub":1,"vid":1,"feat":1,"c":"Jumbo Squishy","img":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1796768968441-img-0952.jpeg?width=520&quality=75","rc":3},{"n":"Squishy Cream Roll🍦","p":1000,"st":0,"pub":0,"vid":1,"feat":1,"c":"İçi Çıtırtılı Squishy ✨","img":"https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1794250761253-0bb521d3-0124-4cdf-ace6-3660055fdee3.png?width=520&quality=75","rc":7},{"n":"Moodunu Bul! Sticker Kitabı (Sticker Book)","p":130,"st":10,"pub":1,"vid":0,"feat":1,"c":"Kırtasiye & Aksesuar","img":"https://www.otantikosconcept.com/images/katalog/p67-01.webp?v=2","rc":5},{"n":"Sürpriz Kesimli Sticker Paketi (10'lu Paket)","p":40,"st":10,"pub":1,"vid":0,"feat":1,"c":"Kırtasiye & Aksesuar","img":"https://www.otantikosconcept.com/images/katalog/p68-01.webp?v=2","rc":8}]};
+const fmt=n=>'₺'+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+',00';
+const ICON={"heart":"<svg viewBox=\"0 0 24 24\"><path d=\"M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5c-2.2 4.6-9.2 9-9.2 9z\"/></svg>","star":"<svg viewBox=\"0 0 24 24\"><path d=\"m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z\"/></svg>","l":"<svg viewBox=\"0 0 24 24\"><path d=\"m15 6-6 6 6 6\"/></svg>","r":"<svg viewBox=\"0 0 24 24\"><path d=\"m9 6 6 6-6 6\"/></svg>"};
+// catbar
+const cb=[['🎁','Tüm Ürünler','b'],['🏷️','İndirimli Ürünler','red'],['⭐','Yeni Gelenler','']].concat(D.cats.filter(c=>c.s!=='aksesuar').map(c=>[c.ic||'✨',c.n,''])).concat([['🏬','Tahtakale Toptan',''],['📦','Sipariş Takip',''],['💬','Canlı Destek','']]);
+catbar.innerHTML=cb.map(([e,t,k])=>'<a href="#" class="'+k+'"><em>'+e+'</em>'+t+'</a>').join('');
+fcats.innerHTML='<li>Tüm Koleksiyon</li>'+D.cats.slice(0,6).filter(c=>c.s!=='needoh').map(c=>'<li>'+(c.ic||'')+' '+c.n+'</li>').join('');
+// hero
+slides.innerHTML=D.banners.map((b,i)=>'<a href="#" class="slide'+(i?'':' on')+'"><picture><source media="(max-width:760px)" srcset="'+b.mimg+'"><img src="'+b.img+'" alt=""></picture><div class="shade"></div><div class="cap">'+(b.badge?'<span class="sbadge">'+b.badge+'</span>':'')+'<h3>'+b.title+'</h3>'+(b.sub?'<p>'+b.sub+'</p>':'')+'<span class="btn pri">'+b.btn+' '+ICON.r+'</span></div></a>').join('');
+dots.innerHTML=D.banners.map((b,i)=>'<i class="'+(i?'':'on')+'"></i>').join('');
+let cur=0;function go(n){cur=(n+D.banners.length)%D.banners.length;[...slides.children].forEach((s,i)=>s.classList.toggle('on',i==cur));[...dots.children].forEach((s,i)=>s.classList.toggle('on',i==cur))}
+prev.onclick=()=>go(cur-1);next.onclick=()=>go(cur+1);let tm=setInterval(()=>go(cur+1),5500);hero.onmouseenter=()=>clearInterval(tm);
+// cats
+cats.innerHTML=D.cats.map(c=>'<a href="#" class="cat"><span class="disc">'+(c.img?'<img loading="lazy" src="'+c.img+'" alt="">':'<em>'+(c.ic||'🎁')+'</em>')+'</span><span class="cn">'+c.n+'</span></a>').join('');
+cl.onclick=()=>cats.scrollBy({left:-300,behavior:'smooth'});cr.onclick=()=>cats.scrollBy({left:300,behavior:'smooth'});
+// products
+function strip(p){if(!p.pub)return['🏪 MAĞAZADA','s-store'];if(p.st<=0)return['TÜKENDİ','s-out'];if(p.vid)return['▶ Videolu Ürün','s-vid'];if(p.st<=5)return['⏳ Tükeniyor','s-low'];if(p.feat)return['SAKIN KAÇIRMA!','s-hot'];return['✓ Hızlı Teslimat','s-fast']}
+pgrid.innerHTML=D.prods.map((p,k)=>{const [st,sc]=strip(p);const dr=35;const op=Math.round(p.p/(1-dr/100));const out=p.st<=0;
+ return '<article class="pc'+(out?' out':'')+'"><div class="pimg"><a href="#"><img loading="lazy" src="'+p.img+'" alt=""></a><button class="fav" aria-label="Favori">'+ICON.heart+'</button><span class="strip '+sc+'">'+st+'</span></div>'+
+ '<div class="padd"><button class="add" '+(out?'disabled':'')+' data-p="'+p.p+'">'+(out?'Tükendi':'Sepete Ekle')+'</button></div>'+
+ '<div class="pbody"><div class="pb1"><span class="brand">'+p.c+'</span><a href="#" class="pname">'+p.n+'</a><span class="rate"><b>5.0</b>'+ICON.star+'<i>('+p.rc+')</i></span></div>'+
+ '<div class="prow"><div class="pr"><span class="disc-b">%'+dr+'</span><span class="pp"><s>'+fmt(op)+'</s><b>'+fmt(p.p)+'</b></span></div><span class="net"><b>NET %'+dr+' İNDİRİM</b><i>Sınırlı Sürelidir</i></span></div></div></article>'}).join('');
+document.querySelectorAll('.fav').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+let cnt=0;document.addEventListener('click',e=>{const b=e.target.closest('.add');if(!b||b.disabled)return;cnt++;cartCount.textContent=cnt;b.classList.add('done');b.textContent='✓ Sepete Eklendi';setTimeout(()=>{b.classList.remove('done');b.textContent='Sepete Ekle'},1600)});
+herArt.innerHTML=[D.prods[0],D.prods[3],D.prods[6],D.prods[8]].map(p=>'<img loading="lazy" src="'+p.img+'" alt="">').join('');
+</script>
+<div style="position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:999;display:flex;flex-direction:column;gap:6px;font:700 12px system-ui"><a href="./t1.html" style="width:34px;height:34px;border-radius:50%;display:grid;place-items:center;text-decoration:none;border:2px solid #111;background:#111;color:#fff">1</a><a href="./t2.html" style="width:34px;height:34px;border-radius:50%;display:grid;place-items:center;text-decoration:none;border:2px solid #111;background:#fff;color:#111">2</a><a href="./t3.html" style="width:34px;height:34px;border-radius:50%;display:grid;place-items:center;text-decoration:none;border:2px solid #111;background:#fff;color:#111">3</a></div>
+</body></html>
