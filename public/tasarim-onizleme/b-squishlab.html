@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otantikos — Tasarım B · Squish Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#FFF6E9;--ink:#17130F;--butter:#FFD84D;--pom:#EF3E4A;--apple:#8FD16A;--jelly:#6EC6F0;--grape:#B79CFF;--peach:#FFB38A;
+--f:'Bricolage Grotesque',system-ui,sans-serif;--m:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none} img{display:block;max-width:100%} button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.wrap{max-width:1320px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--m);font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+
+/* marquee */
+.marq{background:var(--ink);color:var(--butter);overflow:hidden;white-space:nowrap;border-bottom:2px solid var(--ink)}
+.marq div{display:inline-flex;gap:38px;padding:10px 0;animation:mq 28s linear infinite}
+.marq span{font-family:var(--m);font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.marq span::before{content:"✺";margin-right:38px;color:var(--pom)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* header */
+header{position:sticky;top:0;z-index:40;background:var(--cream);border-bottom:2px solid var(--ink)}
+.hdr{height:70px;display:flex;align-items:center;gap:28px}
+.logo{font-weight:800;font-size:28px;letter-spacing:-.04em;display:flex;align-items:center;gap:8px}
+.logo i{width:26px;height:26px;border-radius:50%;background:var(--pom);display:inline-block;border:2px solid var(--ink);animation:wob 3s ease-in-out infinite}
+@keyframes wob{50%{border-radius:42% 58% 55% 45%/55% 45% 55% 45%;transform:scale(1.06,.94)}}
+.nav{display:flex;gap:6px;margin-left:12px}
+.nav a{padding:8px 14px;border-radius:999px;font-weight:600;font-size:15px;border:2px solid transparent}
+.nav a:hover{border-color:var(--ink)}
+.sp{flex:1}
+.searchb{display:flex;align-items:center;gap:10px;height:44px;border:2px solid var(--ink);border-radius:999px;padding:0 16px;width:300px;font-size:15px;color:#6b6157;background:#fff}
+.cartb{height:44px;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--cream);display:flex;align-items:center;gap:10px;font-weight:700}
+.cartb b{background:var(--butter);color:var(--ink);border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px}
+.ship{border-bottom:2px solid var(--ink);background:#fff}
+.ship .wrap{display:flex;align-items:center;gap:16px;height:42px;font-size:14px;font-weight:600}
+.meter{flex:1;max-width:340px;height:12px;border:2px solid var(--ink);border-radius:99px;overflow:hidden;background:var(--cream)}
+.meter i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--apple) 0 8px,#7cc257 8px 16px);transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+
+/* hero */
+.hero{padding:44px 0 30px;position:relative}
+.hero .wrap{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;align-items:stretch}
+.h-left{background:var(--butter);border:2px solid var(--ink);border-radius:36px;padding:44px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;min-height:560px}
+.h-left h1{font-size:clamp(64px,9.6vw,150px);line-height:.84;letter-spacing:-.055em;font-weight:800}
+.h-left h1 .sq{display:inline-block;transform-origin:50% 100%;animation:squash 2.6s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes squash{0%,60%,100%{transform:none}70%{transform:scale(1.14,.78)}80%{transform:scale(.94,1.08)}90%{transform:scale(1.03,.97)}}
+.h-left p{font-size:20px;max-width:440px;line-height:1.35;font-weight:500;margin-top:22px}
+.h-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.pill{height:58px;padding:0 28px;border-radius:999px;border:2px solid var(--ink);display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:17px;box-shadow:0 5px 0 var(--ink);transition:transform .12s, box-shadow .12s;background:#fff}
+.pill:hover{transform:translateY(2px);box-shadow:0 3px 0 var(--ink)}
+.pill:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink)}
+.pill.dark{background:var(--ink);color:var(--cream)}
+.blob{position:absolute;right:-60px;bottom:-60px;width:260px;height:260px;background:var(--pom);border-radius:58% 42% 50% 50%/48% 56% 44% 52%;border:2px solid var(--ink);animation:wob 5s ease-in-out infinite}
+.h-right{display:grid;grid-template-rows:1fr auto;gap:28px}
+.h-photo{border:2px solid var(--ink);border-radius:36px;overflow:hidden;position:relative;background:var(--peach);min-height:360px}
+.h-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.h-photo:hover img{transform:scale(1.06,.96)}
+.sticker{position:absolute;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:10px 16px;font-weight:700;font-size:15px;box-shadow:0 4px 0 var(--ink)}
+.sticker.s1{left:18px;bottom:18px}
+.sticker.s2{right:18px;top:18px;background:var(--pom);color:#fff;transform:rotate(6deg);width:96px;height:96px;border-radius:50%;display:grid;place-items:center;text-align:center;line-height:1;font-size:14px;padding:0}
+.sticker.s2 b{display:block;font-size:26px}
+.h-mini{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.h-mini a{border:2px solid var(--ink);border-radius:28px;padding:20px;display:flex;justify-content:space-between;align-items:end;font-weight:700;font-size:20px;line-height:1.05;min-height:130px;position:relative;overflow:hidden}
+.h-mini a span.arr{width:42px;height:42px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;background:#fff;flex:none}
+.h-mini a:hover span.arr{transform:rotate(-45deg)}
+
+/* feel picker */
+section{padding:60px 0}
+.title{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:28px;flex-wrap:wrap}
+.title h2{font-size:clamp(40px,5.4vw,76px);letter-spacing:-.045em;line-height:.9;font-weight:800}
+.feel{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.f{border:2px solid var(--ink);border-radius:30px;padding:16px;position:relative;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.6,.5,1);text-align:left;display:block}
+.f:hover{transform:translateY(-6px) rotate(-1.2deg)}
+.f .ph{aspect-ratio:1;border-radius:20px;overflow:hidden;border:2px solid var(--ink);background:#fff}
+.f .ph img{width:100%;height:100%;object-fit:cover;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.f:hover .ph img{transform:scale(1.12,.9)}
+.f h3{font-size:30px;letter-spacing:-.03em;margin:16px 4px 2px;font-weight:800}
+.f p{font-size:15px;margin:0 4px 6px;font-weight:500;opacity:.8}
+.f .mono{position:absolute;top:28px;left:28px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:5px 10px}
+
+/* products */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{height:42px;padding:0 18px;border:2px solid var(--ink);border-radius:999px;font-weight:700;font-size:15px;background:#fff}
+.chips button.on{background:var(--ink);color:var(--cream)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.card{border:2px solid var(--ink);border-radius:28px;background:#fff;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s, box-shadow .2s}
+.card:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink)}
+.card .ph{aspect-ratio:1;position:relative;overflow:hidden;border-bottom:2px solid var(--ink)}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.card:hover .ph img{transform:scale(1.08,.94)}
+.card .lbl{position:absolute;top:12px;left:12px;background:var(--butter);border:2px solid var(--ink);border-radius:999px;padding:4px 10px}
+.card .vid{position:absolute;bottom:12px;left:12px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 11px 6px 9px;font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center}
+.card .body{padding:16px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{font-size:18px;line-height:1.15;letter-spacing:-.01em;font-weight:700}
+.card .row{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.card .pr{font-size:24px;font-weight:800;letter-spacing:-.03em}
+.plus{width:46px;height:46px;border-radius:50%;border:2px solid var(--ink);background:var(--apple);font-size:24px;font-weight:800;display:grid;place-items:center;box-shadow:0 3px 0 var(--ink);transition:transform .12s}
+.plus:active{transform:translateY(3px);box-shadow:none}
+.plus.done{background:var(--butter)}
+
+/* games band */
+.games{background:var(--ink);color:var(--cream);border-radius:40px;padding:56px;display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:center;overflow:hidden;position:relative}
+.games h2{font-size:clamp(44px,5.8vw,84px);line-height:.88;letter-spacing:-.05em;font-weight:800}
+.games h2 span{color:var(--butter)}
+.games p{font-size:18px;margin:20px 0 28px;max-width:420px;opacity:.85}
+.fan{position:relative;height:420px}
+.fan .c{position:absolute;width:46%;aspect-ratio:3/4;border-radius:24px;overflow:hidden;border:2px solid var(--cream);top:50%;left:50%;transition:transform .4s cubic-bezier(.3,1.6,.5,1);box-shadow:0 20px 40px -10px rgba(0,0,0,.5)}
+.fan .c img{width:100%;height:100%;object-fit:cover}
+.fan .c:nth-child(1){transform:translate(-120%,-50%) rotate(-14deg)}
+.fan .c:nth-child(2){transform:translate(-50%,-56%) rotate(0deg);z-index:2}
+.fan .c:nth-child(3){transform:translate(20%,-50%) rotate(13deg)}
+.fan:hover .c:nth-child(1){transform:translate(-135%,-52%) rotate(-20deg)}
+.fan:hover .c:nth-child(3){transform:translate(35%,-52%) rotate(19deg)}
+.games .tagc{position:absolute;bottom:14px;left:14px;background:var(--butter);color:var(--ink);border-radius:999px;padding:4px 10px;font-weight:800;font-size:14px}
+
+/* ugc */
+.ugc{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.ugc a{aspect-ratio:9/14;border-radius:24px;overflow:hidden;border:2px solid var(--ink);position:relative}
+.ugc img{width:100%;height:100%;object-fit:cover}
+.ugc span{position:absolute;left:10px;bottom:10px;right:10px;background:rgba(255,255,255,.95);border:2px solid var(--ink);border-radius:14px;padding:8px 10px;font-size:13px;font-weight:600;line-height:1.2}
+.play{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+.play::after{content:"";border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+
+/* perks + coupon */
+.perks{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.perk{border:2px solid var(--ink);border-radius:24px;padding:22px;background:#fff}
+.perk .e{font-size:30px}
+.perk b{display:block;font-size:20px;letter-spacing:-.02em;margin:8px 0 2px}
+.perk span{font-size:14.5px;opacity:.75}
+.club{background:var(--pom);border:2px solid var(--ink);border-radius:40px;padding:56px;color:#fff;display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center;position:relative;overflow:hidden}
+.club h2{font-size:clamp(44px,6vw,90px);line-height:.86;letter-spacing:-.05em;font-weight:800}
+.club form{display:flex;flex-direction:column;gap:12px}
+.club input{height:60px;border:2px solid var(--ink);border-radius:999px;padding:0 24px;font:inherit;font-size:17px;outline:none}
+.club .pill{justify-content:center;background:var(--butter);color:var(--ink)}
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:48px 0 110px}
+.fg{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px;font-size:15px}
+.fg h5{font-family:var(--m);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+.fg li{list-style:none;margin:7px 0;font-weight:500}
+.big{font-size:clamp(70px,15vw,230px);font-weight:800;letter-spacing:-.06em;line-height:.8;margin-top:50px;color:var(--ink)}
+.big span{color:var(--pom)}
+
+.fly{position:fixed;z-index:99;width:60px;height:60px;border-radius:50%;border:2px solid var(--ink);overflow:hidden;pointer-events:none;transition:all .7s cubic-bezier(.5,-0.3,.6,1)}
+.fly img{width:100%;height:100%;object-fit:cover}
+.sticky-mob{display:none}
+@media (max-width:1100px){.nav{display:none}.searchb{width:auto;flex:1}.grid{grid-template-columns:repeat(3,1fr)}.ugc{grid-template-columns:repeat(3,1fr)}.ugc a:nth-child(n+4){display:none}}
+@media (max-width:760px){
+ .wrap{padding:0 14px}.hide-m{display:none}.card .vid{display:none}
+ .hdr{height:60px;gap:10px}.logo{font-size:23px}.searchb{display:none}.sp{display:block}.cartb{height:40px;padding:0 14px}.cartb .t{display:none}
+ .ship .wrap{height:auto;padding-top:8px;padding-bottom:8px;font-size:12.5px;gap:10px}.meter{max-width:none;height:10px}
+ .hero{padding:14px 0}.hero .wrap{grid-template-columns:1fr;gap:14px}
+ .h-left{min-height:auto;padding:26px 22px 30px;border-radius:28px}.h-left h1{font-size:76px}.h-left p{font-size:17px;margin-top:14px}
+ .pill{height:52px;padding:0 22px;font-size:16px}
+ .blob{width:150px;height:150px;right:-50px;bottom:-60px}
+ .h-photo{min-height:300px;border-radius:28px}.h-mini{gap:14px}.h-mini a{font-size:17px;min-height:104px;border-radius:22px;padding:14px}.h-mini a span.arr{width:34px;height:34px}
+ section{padding:40px 0}
+ .title h2{font-size:44px}
+ .feel{grid-template-columns:1fr 1fr;gap:12px}.f{border-radius:22px;padding:10px}.f h3{font-size:22px;margin:10px 2px 0}.f p{font-size:13px;margin:0 2px 4px}.f .mono{top:18px;left:18px;font-size:10px;padding:3px 7px}.f .ph{border-radius:14px}
+ .chips{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.chips button{white-space:nowrap;height:38px;font-size:14px}
+ .grid{grid-template-columns:1fr 1fr;gap:12px}.card{border-radius:20px}.card .body{padding:12px;gap:8px}.card h3{font-size:15px}.card .pr{font-size:19px}.plus{width:38px;height:38px;font-size:20px}.card .vid{font-size:11px;padding:4px 8px}
+ .games{grid-template-columns:1fr;padding:32px 20px;border-radius:28px}.fan{height:300px}.games p{font-size:16px}
+ .ugc{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:44%;overflow-x:auto;margin:0 -14px;padding:0 14px;scrollbar-width:none}.ugc a:nth-child(n+4){display:block}
+ .perks{grid-template-columns:1fr 1fr;gap:10px}.perk{padding:16px;border-radius:20px}.perk b{font-size:17px}.perk span{font-size:13px}
+ .club{grid-template-columns:1fr;padding:32px 22px;border-radius:28px}
+ .fg{grid-template-columns:1fr 1fr}
+ .sticky-mob{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:50;gap:10px}
+ .sticky-mob a{flex:1;height:56px;border-radius:999px;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;box-shadow:0 4px 0 var(--ink);background:#fff}
+ .sticky-mob a.dark{background:var(--ink);color:var(--cream);flex:1.4}
+}
+</style>
+</head>
+<body>
+<div class="marq"><div id="mq"></div></div>
+<header><div class="wrap hdr">
+ <a class="logo" href="#"><i></i>otantikos</a>
+ <nav class="nav"><a href="#his">Squishy</a><a href="#his">NeeDoh</a><a href="#oyun">Oyunlar</a><a href="#urun">Kırtasiye</a><a href="#urun">Yeni</a></nav>
+ <div class="sp"></div>
+ <div class="searchb">⌕ &nbsp;“peynir squishy” ara…</div>
+ <a class="cartb" href="#"><span class="t">Sepet</span><b id="cnt">0</b></a>
+</div></header>
+<div class="ship"><div class="wrap"><span id="shipTxt">Kargo bedava için <b>1.000 ₺</b> kaldı</span><div class="meter"><i id="meter"></i></div><span class="mono hide-m" style="font-size:11px">1.000 ₺ = 🚚 bedava</span></div></div>
+
+<section class="hero" style="padding-top:24px"><div class="wrap">
+ <div class="h-left">
+  <div>
+   <div class="mono">Otantikos Concept · Squishy & oyun dükkânı</div>
+   <h1 style="margin-top:18px"><span class="sq">Sık.</span><br>Bırak.<br>Tekrarla.</h1>
+   <p>Çıtır çıtır, yağ gibi, dev boy. Elinde hissetmeden bilemezsin, biz de her birini önce kendimiz sıktık.</p>
+  </div>
+  <div class="h-cta"><a class="pill dark" href="#urun">Alışverişe başla →</a><a class="pill" href="#his">Hissine göre seç</a></div>
+  <div class="blob"></div>
+ </div>
+ <div class="h-right">
+  <a class="h-photo" href="#"><img id="hImg" alt="Brain squishy">
+   <span class="sticker s2"><span><b>YENİ</b>vazelin<br>serisi</span></span>
+   <span class="sticker s1">Brain Squishy · 1.000 ₺</span></a>
+  <div class="h-mini">
+   <a href="#oyun" style="background:var(--jelly)">Kutu<br>oyunları <span class="arr">→</span></a>
+   <a href="#urun" style="background:var(--grape)">300 ₺ altı<br>hediyeler <span class="arr">→</span></a>
+  </div>
+ </div>
+</div></section>
+
+<section id="his"><div class="wrap">
+ <div class="title"><h2>Bugün nasıl<br>hissetmek istiyorsun?</h2><p style="max-width:330px;font-size:17px;font-weight:500">Kategorileri dokuya göre ayırdık. Doğru squishy'yi bulmanın en hızlı yolu bu.</p></div>
+ <div class="feel" id="feel"></div>
+</div></section>
+
+<section id="urun" style="padding-top:10px"><div class="wrap">
+ <div class="title"><h2>Rafta şimdi</h2><div class="chips" id="chips"></div></div>
+ <div class="grid" id="grid"></div>
+ <div style="text-align:center;margin-top:30px"><a class="pill" href="#">Tüm 220+ ürünü gör →</a></div>
+</div></section>
+
+<section id="oyun"><div class="wrap">
+ <div class="games">
+  <div>
+   <div class="mono" style="color:var(--butter)">Oyun gecesi rafı</div>
+   <h2 style="margin-top:14px">Ekip toplandı.<br><span>Oyun sende.</span></h2>
+   <p>Moodunu Bul!, Yuhh!, Ok mu Nok mu? Masayı kahkahaya boğan oyunlar 90 ₺'den başlıyor.</p>
+   <a class="pill" href="#" style="color:var(--ink)">Kutu oyunlarına bak →</a>
+  </div>
+  <div class="fan" id="fan"></div>
+ </div>
+</div></section>
+
+<section><div class="wrap">
+ <div class="title"><h2>Sıkılırken<br>çekildi</h2><p class="mono">Instagram & TikTok · @otantikosconcept</p></div>
+ <div class="ugc" id="ugc"></div>
+</div></section>
+
+<section style="padding-top:10px"><div class="wrap">
+ <div class="perks">
+  <div class="perk"><div class="e">🚚</div><b>1.000 ₺ üzeri kargo bedava</b><span>Sepette canlı sayaç</span></div>
+  <div class="perk"><div class="e">🔒</div><b>iyzico ile güvenli ödeme</b><span>3D Secure, taksit seçenekleri</span></div>
+  <div class="perk"><div class="e">📦</div><b>Ezilmeden gelir</b><span>Kutular özenle paketlenir</span></div>
+  <div class="perk"><div class="e">💬</div><b>WhatsApp'tan sor</b><span>Hangisi daha yumuşak? Sor, söyleyelim</span></div>
+ </div>
+</div></section>
+
+<section><div class="wrap">
+ <div class="club">
+  <div><div class="mono">Squish Kulübü</div><h2 style="margin-top:12px">Yeni gelen<br>ilk sende.</h2><p style="font-size:18px;margin-top:16px;max-width:420px">Stoklar hızlı bitiyor. Kulübe katıl, yeni seri rafa çıkınca haber verelim. İlk siparişine hoş geldin indirimi hediye.</p></div>
+  <form onsubmit="event.preventDefault();this.querySelector('button').textContent='Kulüptesin ✓'"><input type="email" placeholder="e-posta adresin" required><button class="pill">Kulübe katıl →</button></form>
+ </div>
+</div></section>
+
+<footer><div class="wrap">
+ <div class="fg">
+  <div><a class="logo" href="#"><i></i>otantikos</a><p style="margin-top:12px;max-width:300px;font-weight:500">Squishy, NeeDoh, kutu oyunları, tarot ve kırtasiye. Toptan satış için bize yazın.</p></div>
+  <div><h5>Alışveriş</h5><ul><li>Squishy</li><li>NeeDoh</li><li>Oyunlar</li><li>Kırtasiye</li></ul></div>
+  <div><h5>Yardım</h5><ul><li>Sipariş takibi</li><li>İade & teslimat</li><li>İletişim</li><li>Toptan satış</li></ul></div>
+  <div><h5>Yasal</h5><ul><li>KVKK</li><li>Mesafeli satış</li><li>Gizlilik</li><li>Çerezler</li></ul></div>
+ </div>
+ <div class="big">otantikos<span>.</span></div>
+ <p class="mono" style="margin-top:20px;opacity:.6">© 2026 · Tasarım önizlemesi B · “Squish Lab”</p>
+</div></footer>
+
+<div class="sticky-mob"><a href="#his">Hissine göre</a><a class="dark" href="#">Sepet · <span id="cnt2">0</span></a></div>
+
+<script>
+const P=[
+ {
+  "n": "Jumbo Crunch Peanuts",
+  "s": "jumbo-crunch-peanuts",
+  "p": 1500,
+  "i": "https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1797340576589-img-1600.jpeg?width=700&quality=72",
+  "c": "Jumbo Squishy"
+ },
+ {
+  "n": "Vazelin Elma Squishy",
+  "s": "vazelin-elma-squishy",
+  "p": 850,
+  "i": "https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1797115291291-cf5e1121-f776-4b03-85e5-7063fda1592d.png?width=700&quality=72",
+  "c": "Vazelin Squishy"
+ },
+ {
+  "n": "Squeeze Hearts NeeDoh",
+  "s": "squeeze-hearts-needoh",
+  "p": 650,
+  "i": "https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1793561073891-9f055717-e56a-443b-9a04-2547d9b5ab83.png?width=700&quality=72",
+  "c": "NeeDoh"
+ },
+ {
+  "n": "Renk Değiştiren Çilek",
+  "s": "renk-de-i-tiren-ilek",
+  "p": 1500,
+  "i": "https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1796913782748-img-1166.jpeg?width=700&quality=72",
+  "c": "Jumbo Squishy"
+ },
+ {
+  "n": "Soft Little Calf",
+  "s": "soft-little-calf",
+  "p": 1200,
+  "i": "https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1796824650194-img-1132.jpeg?width=700&quality=72",
+  "c": "Jumbo Squishy"
+ },
+ {
+  "n": "Brain Squishy",
+  "s": "brain-squishy",
+  "p": 1000,
+  "i": "https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1796769815852-img-0963.jpeg?width=700&quality=72",
+  "c": "Jumbo Squishy"
+ },
+ {
+  "n": "Jumbo Civciv Squishy",
+  "s": "mega-civciv-squishy",
+  "p": 1200,
+  "i": "https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1796768968441-img-0952.jpeg?width=700&quality=72",
+  "c": "Jumbo Squishy"
+ },
+ {
+  "n": "Dragon Fruit Squishy",
+  "s": "dragon-fruit-squishy",
+  "p": 750,
+  "i": "https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1792179311834-dd4d6215-7089-4f8e-9364-04b7de04d196.png?width=700&quality=72",
+  "c": "Çıtırtılı Squishy"
+ },
+ {
+  "n": "Crunch Peynir Squishy",
+  "s": "crunch-peynir-squishy",
+  "p": 600,
+  "i": "https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1792530031441-51e3bc72-9a6c-4cf3-ab2e-2b4d2d6ba4e8.png?width=700&quality=72",
+  "c": "Çıtırtılı Squishy"
+ },
+ {
+  "n": "Gold Vazelin Squishy",
+  "s": "gold-vazelin-squishy",
+  "p": 850,
+  "i": "https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1796769235583-66a7ecfc-0853-4df5-8614-2f32100d2b22.png?width=700&quality=72",
+  "c": "Vazelin Squishy"
+ },
+ {
+  "n": "Coconut Oil Squishy",
+  "s": "coconut-oil-squishy",
+  "p": 850,
+  "i": "https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1797115092525-img-1438.jpeg?width=700&quality=72",
+  "c": "Vazelin Squishy"
+ },
+ {
+  "n": "5'li Pembe Squishy Sepeti",
+  "s": "5-li-pembe-squishy-sepeti",
+  "p": 3000,
+  "i": "https://tuphsfeowfcyzzciyvav.supabase.co/storage/v1/render/image/public/product-images/1792337377715-f79bfd7d-35db-4af0-bc24-0f8148756df3.png?width=700&quality=72",
+  "c": "Squishy"
+ },
+ {
+  "n": "Moodunu Bul! Kutu Oyunu",
+  "s": "moodunu-bul-klasik-kutu-oyunu-yeni-kutu",
+  "p": 260,
+  "i": "https://www.otantikosconcept.com/images/katalog/p30-01.webp",
+  "c": "Oyunlar"
+ },
+ {
+  "n": "Yuhh! Klasik Kutu Oyunu",
+  "s": "yuhh-klasik-kutu-oyunu",
+  "p": 400,
+  "i": "https://www.otantikosconcept.com/images/katalog/p10-01.webp",
+  "c": "Oyunlar"
+ },
+ {
+  "n": "Lahmacun Capybara Refleks Oyunu",
+  "s": "lahmacun-capybara-inek-pantolon-sinitzel-refleks-oyunu",
+  "p": 90,
+  "i": "https://www.otantikosconcept.com/images/katalog/p47-01.webp",
+  "c": "Oyunlar"
+ },
+ {
+  "n": "Halloween Witch Tarot",
+  "s": "halloween-witch-tarot-kartlari-78-turkce-kart",
+  "p": 260,
+  "i": "https://www.otantikosconcept.com/images/katalog/p59-01.webp",
+  "c": "Oyunlar"
+ },
+ {
+  "n": "Moodunu Bul! Sticker Kitabı",
+  "s": "moodunu-bul-sticker-kitabi-sticker-book",
+  "p": 130,
+  "i": "https://www.otantikosconcept.com/images/katalog/p67-01.webp",
+  "c": "Kırtasiye"
+ },
+ {
+  "n": "Büzgülü Tasarım Bez Çanta",
+  "s": "buzgulu-tasarim-bez-canta",
+  "p": 360,
+  "i": "https://www.otantikosconcept.com/images/katalog/p84-01.webp",
+  "c": "Kırtasiye"
+ },
+ {
+  "n": "Ok mu Nok mu? Parti Oyunu",
+  "s": "ok-mu-nok-mu-parti-kart-oyunu",
+  "p": 100,
+  "i": "https://www.otantikosconcept.com/images/katalog/p02-01.webp",
+  "c": "Oyunlar"
+ },
+ {
+  "n": "Mini Tasarım Defter",
+  "s": "mini-cizgisiz-tasarim-defter",
+  "p": 100,
+  "i": "https://www.otantikosconcept.com/images/katalog/p78-01.webp",
+  "c": "Kırtasiye"
+ }
+];
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' ₺';
+const by=s=>P.find(p=>p.s===s);
+const mqItems=["1.000 ₺ üzeri kargo bedava","Yeni: vazelin squishy serisi","iyzico ile güvenli ödeme","İlk siparişe hoş geldin indirimi","Toptan satış için WhatsApp"];
+document.getElementById('mq').innerHTML=[...mqItems,...mqItems,...mqItems,...mqItems].map(t=>'<span>'+t+'</span>').join('');
+document.getElementById('hImg').src=by('brain-squishy').i;
+const feel=[["Çıtır","İçi çıtırtılı, ses çıkaranlar","dragon-fruit-squishy","var(--pom)","ASMR"],["Yağ gibi","Vazelin serisi, yavaş yükselen","vazelin-elma-squishy","var(--apple)","Yeni"],["Dev","İki elle sıkılan jumbo boy","mega-civciv-squishy","var(--butter)","Çok satan"],["Jöle","NeeDoh, orijinal Schylling","squeeze-hearts-needoh","var(--jelly)","Orijinal"]];
+document.getElementById('feel').innerHTML=feel.map(([t,d,s,c,l])=>'<a class="f" href="#urun" style="background:'+c+'"><div class="ph"><img loading="lazy" src="'+by(s).i+'" alt=""></div><span class="mono">'+l+'</span><h3>'+t+'</h3><p>'+d+'</p></a>').join('');
+const chips=["Hepsi","Squishy","NeeDoh","Oyunlar","Kırtasiye","300 ₺ altı"];
+const cEl=document.getElementById('chips');cEl.innerHTML=chips.map((c,i)=>'<button class="'+(i?'':'on')+'">'+c+'</button>').join('');
+const colors=['var(--peach)','var(--jelly)','var(--apple)','var(--grape)','var(--butter)'];
+function card(p,i){return '<article class="card"><div class="ph" style="background:'+colors[i%5]+'"><img loading="lazy" src="'+p.i+'" alt="'+p.n+'">'+(i%3==0?'<span class="lbl mono">Yeni</span>':'')+(/Squishy|NeeDoh/.test(p.c)?'<span class="vid">▶ Sıkılışını izle</span>':'')+'</div><div class="body"><div class="mono" style="font-size:11px;opacity:.6">'+p.c+'</div><h3>'+p.n+'</h3><div class="row"><span class="pr">'+fmt(p.p)+'</span><button class="plus" data-i="'+P.indexOf(p)+'" aria-label="Sepete ekle">+</button></div></div></article>'}
+function render(f){let l=P.filter(p=>f==='Hepsi'||(f==='300 ₺ altı'?p.p<300:f==='Squishy'?/Squishy/.test(p.c):p.c.startsWith(f)));document.getElementById('grid').innerHTML=l.slice(0,8).map(card).join('')}
+render('Hepsi');
+cEl.onclick=e=>{if(e.target.tagName!=='BUTTON')return;[...cEl.children].forEach(b=>b.classList.remove('on'));e.target.classList.add('on');render(e.target.textContent)};
+document.getElementById('fan').innerHTML=['yuhh-klasik-kutu-oyunu','moodunu-bul-klasik-kutu-oyunu-yeni-kutu','lahmacun-capybara-inek-pantolon-sinitzel-refleks-oyunu'].map(s=>'<a class="c" href="#"><img src="'+by(s).i+'" alt=""><span class="tagc">'+fmt(by(s).p)+'</span></a>').join('');
+const ug=[["jumbo-crunch-peanuts","“Fıstık sesi çıkarıyor, inanılmaz” "],["renk-de-i-tiren-ilek","Elinde ısınınca renk değiştiriyor"],["soft-little-calf","Raf turu: inek ailesi geldi 🐮"],["coconut-oil-squishy","Coconut oil serisi, yavaş yavaş"],["5-li-pembe-squishy-sepeti","Pembe sepet hediye paketi"]];
+document.getElementById('ugc').innerHTML=ug.map(([s,t])=>'<a href="#"><img loading="lazy" src="'+by(s).i+'" alt=""><i class="play"></i><span>'+t+'</span></a>').join('');
+let total=0,count=0;
+function upd(){document.getElementById('cnt').textContent=count;document.getElementById('cnt2').textContent=count;const left=Math.max(0,1000-total);
+ document.getElementById('meter').style.width=Math.min(100,total/10)+'%';
+ document.getElementById('shipTxt').innerHTML=left?'Kargo bedava için <b>'+fmt(left)+'</b> kaldı':'<b>Kargo bedava kazandın! 🎉</b>'}
+document.addEventListener('click',e=>{const b=e.target.closest('.plus');if(!b)return;const p=P[b.dataset.i];total+=p.p;count++;b.classList.add('done');b.textContent='✓';
+ const r=b.getBoundingClientRect(),c=document.querySelector('.cartb').getBoundingClientRect();
+ const fl=document.createElement('div');fl.className='fly';fl.innerHTML='<img src="'+p.i+'">';fl.style.left=r.left+'px';fl.style.top=r.top+'px';document.body.appendChild(fl);
+ requestAnimationFrame(()=>{fl.style.left=c.left+'px';fl.style.top=c.top+'px';fl.style.transform='scale(.3)';fl.style.opacity='.4'});
+ setTimeout(()=>{fl.remove();upd()},700)});
+</script>
+<div style="position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:999;display:flex;flex-direction:column;gap:6px;font:600 12px system-ui"><a href="./a-dukkan.html" style="width:34px;height:34px;border-radius:50%;display:grid;place-items:center;text-decoration:none;border:2px solid #222;background:#fff;color:#222">A</a><a href="./b-squishlab.html" style="width:34px;height:34px;border-radius:50%;display:grid;place-items:center;text-decoration:none;border:2px solid #222;background:#222;color:#fff">B</a><a href="./c-fanzin.html" style="width:34px;height:34px;border-radius:50%;display:grid;place-items:center;text-decoration:none;border:2px solid #222;background:#fff;color:#222">C</a></div>
+</body></html>
