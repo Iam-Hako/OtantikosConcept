@@ -456,4 +456,104 @@ export default function Navbar({ initialCategories = [] }: NavbarProps) {
               {/* Tüm ürünler + hızlı filtreler */}
               <div className="space-y-2">
                 <Link
-                  href="
+                  href="/kategori/tum-urunler"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center justify-between h-14 px-4 rounded-2xl bg-[#e60012] text-white shadow-sm active:scale-[0.98] transition-transform"
+                >
+                  <span className="font-bold text-base">{t('nav.all_products', 'Tüm Ürünler')}</span>
+                  <span className="text-2xl select-none">🎒</span>
+                </Link>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { label: t('nav.discounted', 'İndirimli'), emoji: '🏷️' },
+                    { label: t('nav.new_arrivals', 'Yeni'), emoji: '⭐' },
+                    { label: t('nav.popular', 'Popüler'), emoji: '✨' },
+                  ].map((chip) => (
+                    <Link
+                      key={chip.label}
+                      href="/kategori/tum-urunler"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="flex flex-col items-center justify-center gap-0.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200/80 text-[11px] font-bold text-stone-800 active:scale-[0.97] transition-transform"
+                    >
+                      <span className="text-lg leading-none select-none">{chip.emoji}</span>
+                      <span className="truncate max-w-full px-1">{chip.label}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              {/* Kategoriler */}
+              {categories.length > 0 && (
+                <div>
+                  <div className="px-1 pb-2 text-[11px] font-bold text-stone-400 uppercase tracking-wider">
+                    {t('nav.categories', 'Kategoriler')}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {categories.map((cat) => (
+                      <Link
+                        key={cat.id}
+                        href={`/kategori/${cat.slug}`}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex items-center gap-2.5 min-h-[56px] p-2.5 rounded-2xl bg-white border border-stone-200 hover:border-[#e60012]/50 shadow-2xs active:scale-[0.98] transition"
+                      >
+                        <span className="w-10 h-10 shrink-0 rounded-xl bg-stone-100 flex items-center justify-center overflow-hidden">
+                          {cat.image_url ? (
+                            <img src={cat.image_url} alt="" className="w-full h-full object-cover" />
+                          ) : (
+                            <span className="text-xl select-none">{cat.icon || '🧸'}</span>
+                          )}
+                        </span>
+                        <span className="text-[13px] font-bold text-stone-900 leading-tight line-clamp-2">{cat.name}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Quick Store Links */}
+              <div className="pt-2 space-y-2">
+                <Link
+                  href="/toptan-satis"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center justify-between p-3 bg-stone-50 rounded-xl text-stone-800 text-xs font-bold hover:bg-stone-100 transition"
+                >
+                  <span className="flex items-center gap-2">
+                    <span>📦</span>
+                    <span>{t('nav.wholesale', 'Tahtakale Toptan Alışveriş')}</span>
+                  </span>
+                  <ChevronDown className="w-4 h-4 -rotate-90 text-stone-400" />
+                </Link>
+
+                <Link
+                  href="/siparis-takip"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center justify-between p-3 bg-stone-50 rounded-xl text-stone-800 text-xs font-bold hover:bg-stone-100 transition"
+                >
+                  <span className="flex items-center gap-2">
+                    <span>🚚</span>
+                    <span>{t('nav.order_tracking', 'Sipariş ve Kargo Takibi')}</span>
+                  </span>
+                  <ChevronDown className="w-4 h-4 -rotate-90 text-stone-400" />
+                </Link>
+
+                <a
+                  href="https://wa.me/905374676590"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between p-3 bg-emerald-50 text-emerald-800 rounded-xl text-xs font-bold hover:bg-emerald-100 transition"
+                >
+                  <span className="flex items-center gap-2">
+                    <span>💬</span>
+                    <span>{t('nav.live_chat', 'WhatsApp Canlı Destek')}</span>
+                  </span>
+                  <ChevronDown className="w-4 h-4 -rotate-90 text-emerald-600" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+    </header>
+  );
+}
