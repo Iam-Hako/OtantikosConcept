@@ -23,70 +23,26 @@ function OrderSuccessContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderNumber]);
 
-  // iyzico gömülü formu ödeme dönüşünü kendi iframe'i içinde açabilir. Bu durumda
-  // sayfa tarayıcının bölümlenmiş (partitioned) depolamasında çalışır: çerez onayı
-  // görünmez ve Pixel Purchase'ı hiç göndermez. Sayfayı üst pencereye taşıyoruz.
-  const isFramed = typeof window !== 'undefined' && window.self !== window.top;
+  // Meta: tarayıcı Purchase olayı. Sunucu (Conversions API) aynı event_id ile
+  // zaten gönderdiği için Meta bu ikisini tek satın alma olarak sayar.
   useEffect(() => {
-    if (!isFramed) return;
-    try {
-      window.top!.location.replace(window.location.href);
-    } catch {
-      // Farklı origin'li üst pencere: yine de üst pencereyi yönlendirmeyi dene
-      try {
-        window.open(window.location.href, '_top');
-      } catch {
-        // ignore
-      }
-    }
-  }, [isFramed]);
-
-  // Meta: tarayıcı Purchase olayı. value / içerikler veritabanındaki ödenmiş
-  // siparişten gelir; sunucu (Conversions API) aynı event_id ile gönderdiği için
-  // Meta ikisini tek satın alma olarak sayar.
-  useEffect(() => {
-    if (isFramed) return;
     if (!orderNumber || orderNumber.startsWith('sim-')) return;
     const key = `otantikos_meta_purchase_${orderNumber}`;
     try {
       if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, '1');
     } catch {
       // ignore
     }
-
-    let cancelled = false;
-    const fallbackData = {
-      order_id: orderNumber,
-      ...(Number.isFinite(paidValue) && paidValue > 0 ? { value: Number(paidValue.toFixed(2)) } : {}),
-    };
-
-    const fire = (data: Record<string, unknown>, eventId: string) => {
-      if (cancelled) return;
-      try {
-        sessionStorage.setItem(key, '1');
-      } catch {
-        // ignore
-      }
-      trackMetaEvent('Purchase', { currency: 'TRY', ...data } as any, { eventId, mirrorToServer: false });
-    };
-
-    fetch('/api/meta/purchase', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ order_number: orderNumber }),
-      cache: 'no-store',
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (json?.ok && json.custom_data) fire(json.custom_data, json.event_id || `purchase_${orderNumber}`);
-        else fire(fallbackData, `purchase_${orderNumber}`);
-      })
-      .catch(() => fire(fallbackData, `purchase_${orderNumber}`));
-
-    return () => {
-      cancelled = true;
-    };
-  }, [orderNumber, paidValue, isFramed]);
+    trackMetaEvent(
+      'Purchase',
+      {
+        order_id: orderNumber,
+        ...(Number.isFinite(paidValue) && paidValue > 0 ? { value: Number(paidValue.toFixed(2)) } : {}),
+      },
+      { eventId: `purchase_${orderNumber}`, mirrorToServer: false }
+    );
+  }, [orderNumber, paidValue]);
 
   useEffect(() => {
     if (orderNumber && !orderNumber.startsWith('sim-')) {
