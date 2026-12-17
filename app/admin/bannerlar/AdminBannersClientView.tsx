@@ -52,6 +52,9 @@ const GRADIENT_PRESETS = [
   },
 ];
 
+/** Hazır örnek afiş görselleri /images/ altında durur; yüklenen görseller Supabase URL'sidir. */
+const isPresetImage = (url: string) => url.trim().startsWith('/images/');
+
 interface AdminBannersClientViewProps {
   initialBanners: HomeBanner[];
 }
@@ -102,8 +105,10 @@ export default function AdminBannersClientView({ initialBanners }: AdminBannersC
     setTitle('');
     setSubtitle('');
     setBadgeText('YENİ SEZON');
-    setImageUrl('/images/miniso_otantikos_banner.jpg');
-    setMobileImageUrl('/images/miniso_otantikos_banner_mobile.jpg?v=20260909_1');
+    // Yeni afiş boş başlar: önceden doldurulmuş hazır görseller, yüklenen
+    // görselin (özellikle mobilde) gizlenmesine neden oluyordu.
+    setImageUrl('');
+    setMobileImageUrl('');
     setButtonText('Hemen Keşfet');
     setButtonUrl('/kategori/tum-urunler');
     setBgGradient(GRADIENT_PRESETS[0].value);
@@ -136,7 +141,22 @@ export default function AdminBannersClientView({ initialBanners }: AdminBannersC
     try {
       const uploadedUrl = await uploadMediaFile(file);
       setImageUrl(uploadedUrl);
-      toast.success('Masaüstü görseli başarıyla yüklendi!', { id: toastId });
+
+      // Mobil alanda hazır (örnek) bir görsel ya da hiç görsel yoksa, telefonlarda
+      // da yeni yüklenen görsel görünsün diye mobil alanı temizle (masaüstü görseline düşer).
+      if (!mobileImageUrl.trim() || isPresetImage(mobileImageUrl)) {
+        setMobileImageUrl('');
+        toast.success('Görsel yüklendi! Masaüstü ve mobilde bu görsel gösterilecek.', { id: toastId });
+      } else {
+        toast.success('Masaüstü görseli yüklendi!', { id: toastId });
+        toast.warning('Bu afişin ayrı bir mobil görseli var; telefonlarda o görünmeye devam eder.', {
+          duration: 8000,
+          action: {
+            label: 'Mobilde de bunu kullan',
+            onClick: () => setMobileImageUrl(''),
+          },
+        });
+      }
     } catch (err: any) {
       toast.error(err.message || 'Görsel yüklenemedi.', { id: toastId });
     } finally {
@@ -193,8 +213,8 @@ export default function AdminBannersClientView({ initialBanners }: AdminBannersC
       toast.success(editingBanner ? 'Afiş güncellendi!' : 'Yeni afiş başarıyla eklendi!');
       setIsModalOpen(false);
       await loadBanners();
-    } catch {
-      toast.error('Afiş kaydedilirken hata oluştu.');
+    } catch (err: any) {
+      toast.error(err?.message ? 'Afiş kaydedilemedi: ' + err.message : 'Afiş kaydedilirken hata oluştu.');
     } finally {
       setIsSubmitting(false);
     }
@@ -518,9 +538,10 @@ export default function AdminBannersClientView({ initialBanners }: AdminBannersC
                       src={imageUrl}
                       alt="Banner Önizleme"
                       fill
+                      sizes="(max-width: 640px) 90vw, 640px"
                       className="object-cover"
                     />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:bg-black/20 transition-opacity flex items-center justify-center gap-2">
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
@@ -643,6 +664,7 @@ export default function AdminBannersClientView({ initialBanners }: AdminBannersC
                       src={mobileImageUrl}
                       alt="Mobil Banner Önizleme"
                       fill
+                      sizes="112px"
                       className="object-cover"
                     />
                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -683,6 +705,18 @@ export default function AdminBannersClientView({ initialBanners }: AdminBannersC
                     <Upload className={`w-4 h-4 ${isUploading ? 'animate-bounce' : ''}`} />
                     <span>{isUploading ? 'Yükleniyor...' : 'Mobil Görsel Yükle'}</span>
                   </button>
+
+                  {mobileImageUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setMobileImageUrl('')}
+                      className="px-4 py-3 bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition shrink-0"
+                      title="Mobil görseli kaldır (masaüstü görseli kullanılır)"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      <span>Kaldır</span>
+                    </button>
+                  )}
                 </div>
               </div>
 
