@@ -903,13 +903,18 @@ export const DataService = {
         .select()
         .maybeSingle();
 
-      if (!error && data) {
+      if (error) {
+        // Sessizce yutmak, afişin "kaydedildi" görünüp sayfayı yenileyince kaybolmasına yol açıyordu.
+        throw new Error(error.message);
+      }
+      if (data) {
         savedBanner.id = data.id;
         const replaceIdx = runtimeBanners.findIndex(b => b.id === banner.id);
         if (replaceIdx > -1) runtimeBanners[replaceIdx] = savedBanner;
       }
-    } catch {
-      // Local fallback
+    } catch (err) {
+      console.error('DataService saveBanner error:', err);
+      throw err;
     }
 
     return savedBanner;
